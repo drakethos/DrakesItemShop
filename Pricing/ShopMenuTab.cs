@@ -244,28 +244,39 @@ internal static class ShopInteractPatch
 {
     [HarmonyPrefix]
     [HarmonyPriority(Priority.First)]
-    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result)
+    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result, bool __runOriginal)
     {
-        if (alt || !ShopState.IsPiece(__instance) || character is not Player player || !ShopState.IsOpen(__instance))
-            return true;
-        if (DisplayCard.BuyCardTag.UnderCrosshair(__instance.transform) != null)
-            return true;
-        if (DisplayedItemTag.UnderCrosshair(__instance.transform) is not { } shown)
-            return true;
-        var item = ShopState.Live(__instance, shown);
-        if (!PayOptions.Has(item))
-            return true;
-        // Coins-for-coins only: skip (need an item payment option on coin stacks).
-        if (ShopState.IsCoinsStack(item) && PayOptions.All(item).All(o => o.Coins > 0 && o.Items.Count == 0))
-            return true;
-        // The people who run the shop (the builder, the ward) keep opening the chest; everyone else buys.
-        if (ShopState.CanManage(__instance, player))
-            return true;
+        try
+        {
+            // Another mod's prefix (a ward, VRPCore's progression gate) already refused this interaction: leave it refused.
+            if (!__runOriginal)
+                return false;
+            if (alt || !ShopState.IsPiece(__instance) || character is not Player player || !ShopState.IsOpen(__instance))
+                return true;
+            if (DisplayCard.BuyCardTag.UnderCrosshair(__instance.transform) != null)
+                return true;
+            if (DisplayedItemTag.UnderCrosshair(__instance.transform) is not { } shown)
+                return true;
+            var item = ShopState.Live(__instance, shown);
+            if (!PayOptions.Has(item))
+                return true;
+            // Coins-for-coins only: skip (need an item payment option on coin stacks).
+            if (ShopState.IsCoinsStack(item) && PayOptions.All(item).All(o => o.Coins > 0 && o.Items.Count == 0))
+                return true;
+            // The people who run the shop (the builder, the ward) keep opening the chest; everyone else buys.
+            if (ShopState.CanManage(__instance, player))
+                return true;
 
-        __result = true;
-        if (!hold && !BuyWindow.IsOpen)
-            BuyWindow.Open(__instance, item);
-        return false;
+            __result = true;
+            if (!hold && !BuyWindow.IsOpen)
+                BuyWindow.Open(__instance, item);
+            return false;
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("ShopInteractPatch.Prefix", __guardEx);
+            return true;
+        }
     }
 }
 
@@ -275,17 +286,28 @@ internal static class ShopSettingsInteractPatch
 {
     [HarmonyPrefix]
     [HarmonyPriority(Priority.First)]
-    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result)
+    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result, bool __runOriginal)
     {
-        if (!alt || hold || !ShopState.IsPiece(__instance) || character is not Player player
-            || Mail.MailboxSettingsWindow.LockSmithShowsMenu(__instance))
+        try
+        {
+            // Another mod's prefix (a ward, VRPCore's progression gate) already refused this interaction: leave it refused.
+            if (!__runOriginal)
+                return false;
+            if (!alt || hold || !ShopState.IsPiece(__instance) || character is not Player player
+                || Mail.MailboxSettingsWindow.LockSmithShowsMenu(__instance))
+                return true;
+            __result = true;
+            if (ShopState.CanManage(__instance, player))
+                ShopSettingsWindow.Open(__instance, player);
+            else
+                Trade.TradeNet.Say("Only the owner can change this shop.");
+            return false;
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("ShopSettingsInteractPatch.Prefix", __guardEx);
             return true;
-        __result = true;
-        if (ShopState.CanManage(__instance, player))
-            ShopSettingsWindow.Open(__instance, player);
-        else
-            Trade.TradeNet.Say("Only the owner can change this shop.");
-        return false;
+        }
     }
 }
 

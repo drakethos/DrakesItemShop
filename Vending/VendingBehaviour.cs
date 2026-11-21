@@ -201,13 +201,32 @@ internal static class TraderVoicePatch
     [HarmonyPrefix]
     private static bool OnBought(Trader __instance, Trader.TradeItem item)
     {
-        if (!VendingBehaviour.IsVendingStore(__instance))
+        try
+        {
+            if (!VendingBehaviour.IsVendingStore(__instance))
+                return true;
+            __instance.transform.parent.GetComponent<VendingBehaviour>().Vend(item);
+            return false;
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("TraderVoicePatch.OnBought", __guardEx);
             return true;
-        __instance.transform.parent.GetComponent<VendingBehaviour>().Vend(item);
-        return false;
+        }
     }
 
     [HarmonyPatch(typeof(Trader), nameof(Trader.OnSold))]
     [HarmonyPrefix]
-    private static bool OnSold(Trader __instance) => !VendingBehaviour.IsVendingStore(__instance);
+    private static bool OnSold(Trader __instance)
+    {
+        try
+        {
+            return !VendingBehaviour.IsVendingStore(__instance);
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("TraderVoicePatch.OnSold", __guardEx);
+            return true;
+        }
+    }
 }

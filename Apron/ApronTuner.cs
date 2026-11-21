@@ -312,8 +312,15 @@ internal static class ApronRoomCameraPatch
     [HarmonyPostfix]
     private static void Postfix(GameCamera __instance)
     {
-        if (ApronTuner.IsOpen)
-            ApronTuner.PlaceCamera(__instance.transform);
+        try
+        {
+            if (ApronTuner.IsOpen)
+                ApronTuner.PlaceCamera(__instance.transform);
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("ApronRoomCameraPatch.Postfix", __guardEx);
+        }
     }
 }
 
@@ -323,10 +330,17 @@ internal static class ApronRoomCursorPatch
     [HarmonyPostfix]
     private static void Postfix()
     {
-        if (!ApronTuner.IsOpen)
-            return;
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        try
+        {
+            if (!ApronTuner.IsOpen)
+                return;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("ApronRoomCursorPatch.Postfix", __guardEx);
+        }
     }
 }
 
@@ -336,7 +350,14 @@ internal static class ApronRoomInputPatch
     [HarmonyPostfix]
     private static void Postfix(ref bool __result)
     {
-        if (ApronTuner.IsOpen)
-            __result = false;
+        try
+        {
+            if (ApronTuner.IsOpen)
+                __result = false;
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("ApronRoomInputPatch.Postfix", __guardEx);
+        }
     }
 }

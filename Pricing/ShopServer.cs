@@ -235,7 +235,14 @@ internal static class ShopWatcherPatch
     [HarmonyPostfix]
     private static void Postfix(Container __instance)
     {
-        if (ShopState.IsPiece(__instance) && __instance.GetComponent<ShopWatcher>() == null)
-            __instance.gameObject.AddComponent<ShopWatcher>();
+        try
+        {
+            if (ShopState.IsPiece(__instance) && __instance.GetComponent<ShopWatcher>() == null)
+                __instance.gameObject.AddComponent<ShopWatcher>();
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("ShopWatcherPatch.Postfix", __guardEx);
+        }
     }
 }

@@ -106,10 +106,17 @@ internal static class ApronGivePatch
     [HarmonyPostfix]
     private static void Postfix(Player __instance)
     {
-        if (_given || __instance != Player.m_localPlayer || !ApronSettings.GiveApron)
-            return;
-        _given = true;
-        __instance.StartCoroutine(Give(__instance));
+        try
+        {
+            if (_given || __instance != Player.m_localPlayer || !ApronSettings.GiveApron)
+                return;
+            _given = true;
+            __instance.StartCoroutine(Give(__instance));
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("ApronGivePatch.Postfix", __guardEx);
+        }
     }
 
     private static System.Collections.IEnumerator Give(Player player)

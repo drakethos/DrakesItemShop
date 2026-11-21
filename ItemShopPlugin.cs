@@ -32,8 +32,13 @@ public partial class ItemShopPlugin : BaseUnityPlugin
         finally { Config.SaveOnConfigSet = saveOnSet; }
         Config.Save();
         ItemShopLocalization.Init();
-        _harmony.PatchAll();
-        PieceBuildGatePatch.TryApply(_harmony, Logger);
+        // Defensive host: patch classes are applied one by one, runtime errors are attributed to the mod that
+        // threw them, and BepInEx/DrakeMods-compat-report.txt lists which other mods touch the same methods.
+        var guard = Defense.ModGuard.Create(ModName, GUID, Version, typeof(ItemShopPlugin).Assembly, _harmony, Logger);
+        guard.ReportTo = "the mod's Hexium page (https://valheim.hexium.gg/mods/DrakeMods/DrakesItemShop, Threads tab) or drakethos@gmail.com";
+        guard.PatchAll();
+        guard.Try("piece build gate patch", () => PieceBuildGatePatch.TryApply(_harmony, Logger));
+        guard.Arm();
         PrefabManager.OnVanillaPrefabsAvailable += RegisterWhenPrefabsReady;
         Mail.MailboxMenuTab.Register();
         // Registration order is the tab order in the shared menu: Shop, Buy, Layout.

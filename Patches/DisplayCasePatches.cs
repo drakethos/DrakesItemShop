@@ -7,14 +7,25 @@ namespace DrakesItemShop.Patches;
 internal static class DisplayCaseInteractPatch
 {
     [HarmonyPrefix]
-    private static bool Prefix(Container __instance, Humanoid character, ref bool __result)
+    private static bool Prefix(Container __instance, Humanoid character, ref bool __result, bool __runOriginal)
     {
-        var display = __instance.GetComponent<DisplayCaseBehaviour>();
-        if (display == null || character == null || display.IsStoreSide(character))
-            return true;
+        try
+        {
+            // Another mod's prefix (a ward, VRPCore's progression gate) already refused this interaction: leave it refused.
+            if (!__runOriginal)
+                return false;
+            var display = __instance.GetComponent<DisplayCaseBehaviour>();
+            if (display == null || character == null || display.IsStoreSide(character))
+                return true;
 
-        __result = false;
-        return false;
+            __result = false;
+            return false;
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("DisplayCaseInteractPatch.Prefix", __guardEx);
+            return true;
+        }
     }
 }
 
@@ -24,10 +35,17 @@ internal static class DisplayCaseHoverPatch
     [HarmonyPostfix]
     private static void Postfix(Container __instance, ref string __result)
     {
-        var display = __instance.GetComponent<DisplayCaseBehaviour>();
-        if (display == null || Player.m_localPlayer == null || display.IsStoreSide(Player.m_localPlayer))
-            return;
+        try
+        {
+            var display = __instance.GetComponent<DisplayCaseBehaviour>();
+            if (display == null || Player.m_localPlayer == null || display.IsStoreSide(Player.m_localPlayer))
+                return;
 
-        __result = global::Localization.instance.Localize("$drake_display_case_name");
+            __result = global::Localization.instance.Localize("$drake_display_case_name");
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("DisplayCaseHoverPatch.Postfix", __guardEx);
+        }
     }
 }

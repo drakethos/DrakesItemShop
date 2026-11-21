@@ -14,8 +14,15 @@ internal static class ApronPlayerPatch
     [HarmonyPostfix]
     private static void Postfix(Player __instance)
     {
-        if (__instance.GetComponent<ApronWatcher>() == null)
-            __instance.gameObject.AddComponent<ApronWatcher>();
+        try
+        {
+            if (__instance.GetComponent<ApronWatcher>() == null)
+                __instance.gameObject.AddComponent<ApronWatcher>();
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("ApronPlayerPatch.Postfix", __guardEx);
+        }
     }
 }
 

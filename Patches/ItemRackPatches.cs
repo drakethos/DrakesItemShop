@@ -33,10 +33,18 @@ internal static class ItemRackPatches
         [HarmonyPrefix]
         private static bool Prefix(Inventory __instance, ItemDrop.ItemData item, ref bool __result)
         {
-            if (!Refuses(__instance, item))
+            try
+            {
+                if (!Refuses(__instance, item))
+                    return true;
+                __result = false;
+                return false;
+            }
+            catch (System.Exception __guardEx)
+            {
+                global::DrakesItemShop.Defense.ModGuard.PatchFailed("AddItemAtPatch.Prefix", __guardEx);
                 return true;
-            __result = false;
-            return false;
+            }
         }
     }
 
@@ -46,10 +54,18 @@ internal static class ItemRackPatches
         [HarmonyPrefix]
         private static bool Prefix(Inventory __instance, ItemDrop.ItemData item, ref bool __result)
         {
-            if (!Refuses(__instance, item))
+            try
+            {
+                if (!Refuses(__instance, item))
+                    return true;
+                __result = false;
+                return false;
+            }
+            catch (System.Exception __guardEx)
+            {
+                global::DrakesItemShop.Defense.ModGuard.PatchFailed("AddItemPatch.Prefix", __guardEx);
                 return true;
-            __result = false;
-            return false;
+            }
         }
     }
 
@@ -59,10 +75,18 @@ internal static class ItemRackPatches
         [HarmonyPrefix]
         private static bool Prefix(Inventory __instance, ItemDrop.ItemData item, ref bool __result)
         {
-            if (!Refuses(__instance, item))
+            try
+            {
+                if (!Refuses(__instance, item))
+                    return true;
+                __result = false;
+                return false;
+            }
+            catch (System.Exception __guardEx)
+            {
+                global::DrakesItemShop.Defense.ModGuard.PatchFailed("AddItemPosPatch.Prefix", __guardEx);
                 return true;
-            __result = false;
-            return false;
+            }
         }
     }
 
@@ -76,17 +100,25 @@ internal static class ItemRackPatches
         [HarmonyPrefix]
         private static bool Prefix(InventoryGrid __instance, Inventory fromInventory, ItemDrop.ItemData item, Vector2i pos, ref bool __result)
         {
-            var target = __instance.GetInventory();
-            var refused = Refuses(target, item);
-            if (!refused && fromInventory != null && target != null)
+            try
             {
-                var swapped = target.GetItemAt(pos.x, pos.y);
-                refused = swapped != null && swapped != item && Refuses(fromInventory, swapped);
+                var target = __instance.GetInventory();
+                var refused = Refuses(target, item);
+                if (!refused && fromInventory != null && target != null)
+                {
+                    var swapped = target.GetItemAt(pos.x, pos.y);
+                    refused = swapped != null && swapped != item && Refuses(fromInventory, swapped);
+                }
+                if (!refused)
+                    return true;
+                __result = false;
+                return false;
             }
-            if (!refused)
+            catch (System.Exception __guardEx)
+            {
+                global::DrakesItemShop.Defense.ModGuard.PatchFailed("DropItemPatch.Prefix", __guardEx);
                 return true;
-            __result = false;
-            return false;
+            }
         }
     }
 }

@@ -17,21 +17,28 @@ internal static class PostWallRemovePatch
     [HarmonyPostfix]
     private static void Postfix(Piece __instance, ref bool __result)
     {
-        if (!__result)
-            return;
-
-        if (__instance.GetComponent<MailboxBehaviour>() is { } box && box.WallId != 0)
+        try
         {
-            __result = false;
-            Say("This PO box is part of the wall: remove the wall section instead.");
-            return;
+            if (!__result)
+                return;
+
+            if (__instance.GetComponent<MailboxBehaviour>() is { } box && box.WallId != 0)
+            {
+                __result = false;
+                Say("This PO box is part of the wall: remove the wall section instead.");
+                return;
+            }
+
+            if (__instance.GetComponent<PostSectionBehaviour>() is { } section
+                && section.Boxes().Any(b => b.Box != null && b.Box.GetInventory().GetAllItems().Count > 0))
+            {
+                __result = false;
+                Say("Empty the PO boxes in this section first.");
+            }
         }
-
-        if (__instance.GetComponent<PostSectionBehaviour>() is { } section
-            && section.Boxes().Any(b => b.Box != null && b.Box.GetInventory().GetAllItems().Count > 0))
+        catch (System.Exception __guardEx)
         {
-            __result = false;
-            Say("Empty the PO boxes in this section first.");
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("PostWallRemovePatch.Postfix", __guardEx);
         }
     }
 

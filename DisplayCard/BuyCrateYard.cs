@@ -269,22 +269,29 @@ internal static class BuyCrateHoverPatch
     [HarmonyPriority(Priority.Last)]
     private static void Postfix(Container __instance, ref string __result)
     {
-        if (__instance.GetComponent<BuyCardShelf>() == null || BuyCrateTag.UnderCrosshair(__instance.transform) is not { } crate)
-            return;
-        if (BuyCardTag.UnderCrosshair(__instance.transform) != null)
-            return;
-        var zdo = __instance.GetComponent<ZNetView>()?.GetZDO();
-        var shopName = global::Localization.instance.Localize(__instance.m_name);
-        if (crate.Holds.Length == 0)
+        try
         {
-            __result = $"Buy crate (not assigned)\n{shopName}\n<color=grey>Shift+E → Layout to choose what it holds</color>";
-            return;
+            if (__instance.GetComponent<BuyCardShelf>() == null || BuyCrateTag.UnderCrosshair(__instance.transform) is not { } crate)
+                return;
+            if (BuyCardTag.UnderCrosshair(__instance.transform) != null)
+                return;
+            var zdo = __instance.GetComponent<ZNetView>()?.GetZDO();
+            var shopName = global::Localization.instance.Localize(__instance.m_name);
+            if (crate.Holds.Length == 0)
+            {
+                __result = $"Buy crate (not assigned)\n{shopName}\n<color=grey>Shift+E → Layout to choose what it holds</color>";
+                return;
+            }
+            var name = BuyOffers.ItemLabel(crate.Holds);
+            __result = $"{name} crate\n{shopName}\n<color=#e0ad4f>{BuyOffers.HeldOf(zdo, crate.Holds)} / {BuyCrates.Capacity(zdo, crate.Holds)} held</color>";
+            var player = Player.m_localPlayer;
+            if (player != null && ShopState.CanManage(__instance, player) && BuyOffers.HeldOf(zdo, crate.Holds) > 0)
+                __result += "\n[<color=yellow><b>E</b></color>] Collect";
         }
-        var name = BuyOffers.ItemLabel(crate.Holds);
-        __result = $"{name} crate\n{shopName}\n<color=#e0ad4f>{BuyOffers.HeldOf(zdo, crate.Holds)} / {BuyCrates.Capacity(zdo, crate.Holds)} held</color>";
-        var player = Player.m_localPlayer;
-        if (player != null && ShopState.CanManage(__instance, player) && BuyOffers.HeldOf(zdo, crate.Holds) > 0)
-            __result += "\n[<color=yellow><b>E</b></color>] Collect";
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("BuyCrateHoverPatch.Postfix", __guardEx);
+        }
     }
 }
 
@@ -293,19 +300,30 @@ internal static class BuyCrateInteractPatch
 {
     [HarmonyPrefix]
     [HarmonyPriority(Priority.First)]
-    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result)
+    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result, bool __runOriginal)
     {
-        if (alt || __instance.GetComponent<BuyCardShelf>() == null || character is not Player player)
-            return true;
-        if (BuyCrateTag.UnderCrosshair(__instance.transform) is not { } crate || BuyCardTag.UnderCrosshair(__instance.transform) != null)
-            return true;
-        __result = true;
-        if (hold || crate.Holds.Length == 0 || !ShopState.CanManage(__instance, player))
+        try
+        {
+            // Another mod's prefix (a ward, VRPCore's progression gate) already refused this interaction: leave it refused.
+            if (!__runOriginal)
+                return false;
+            if (alt || __instance.GetComponent<BuyCardShelf>() == null || character is not Player player)
+                return true;
+            if (BuyCrateTag.UnderCrosshair(__instance.transform) is not { } crate || BuyCardTag.UnderCrosshair(__instance.transform) != null)
+                return true;
+            __result = true;
+            if (hold || crate.Holds.Length == 0 || !ShopState.CanManage(__instance, player))
+                return false;
+            var moved = ShopSell.Collect(__instance, crate.Holds, player);
+            Trade.TradeNet.Say(moved > 0
+                ? $"Collected {moved} {BuyOffers.ItemLabel(crate.Holds)}."
+                : BuyOffers.HeldOf(__instance.GetComponent<ZNetView>()?.GetZDO(), crate.Holds) > 0 ? "No room in your inventory." : "The crate is empty.");
             return false;
-        var moved = ShopSell.Collect(__instance, crate.Holds, player);
-        Trade.TradeNet.Say(moved > 0
-            ? $"Collected {moved} {BuyOffers.ItemLabel(crate.Holds)}."
-            : BuyOffers.HeldOf(__instance.GetComponent<ZNetView>()?.GetZDO(), crate.Holds) > 0 ? "No room in your inventory." : "The crate is empty.");
-        return false;
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("BuyCrateInteractPatch.Prefix", __guardEx);
+            return true;
+        }
     }
 }

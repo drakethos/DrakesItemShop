@@ -26,9 +26,16 @@ internal static class StorefrontHoverPatch
     [HarmonyPriority(Priority.Last)]
     private static void Postfix(Container __instance, ref string __result)
     {
-        if (StorefrontUse.Bypass || __instance.GetComponent<IStorefrontUse>() is not { } use)
-            return;
-        __result = use.GetHoverText();
+        try
+        {
+            if (StorefrontUse.Bypass || __instance.GetComponent<IStorefrontUse>() is not { } use)
+                return;
+            __result = use.GetHoverText();
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("StorefrontHoverPatch.Postfix", __guardEx);
+        }
     }
 }
 
@@ -37,11 +44,22 @@ internal static class StorefrontInteractPatch
 {
     [HarmonyPrefix]
     [HarmonyPriority(Priority.First)]
-    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result)
+    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result, bool __runOriginal)
     {
-        if (StorefrontUse.Bypass || __instance.GetComponent<IStorefrontUse>() is not { } use)
+        try
+        {
+            // Another mod's prefix (a ward, VRPCore's progression gate) already refused this interaction: leave it refused.
+            if (!__runOriginal)
+                return false;
+            if (StorefrontUse.Bypass || __instance.GetComponent<IStorefrontUse>() is not { } use)
+                return true;
+            __result = use.Interact(character, hold, alt);
+            return false;
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("StorefrontInteractPatch.Prefix", __guardEx);
             return true;
-        __result = use.Interact(character, hold, alt);
-        return false;
+        }
     }
 }

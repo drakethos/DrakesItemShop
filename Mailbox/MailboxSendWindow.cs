@@ -258,9 +258,16 @@ internal static class PoBoxAccessPatch
     [HarmonyPriority(Priority.Last)]
     private static void Postfix(Container __instance, long playerID, ref bool __result)
     {
-        var mail = __instance.GetComponent<MailboxBehaviour>();
-        if (mail != null && mail.m_singleDoor)
-            __result = mail.MayOpen(playerID);
+        try
+        {
+            var mail = __instance.GetComponent<MailboxBehaviour>();
+            if (mail != null && mail.m_singleDoor)
+                __result = mail.MayOpen(playerID);
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("PoBoxAccessPatch.Postfix", __guardEx);
+        }
     }
 }
 
@@ -270,17 +277,28 @@ internal static class MailboxSettingsInteractPatch
 {
     [HarmonyPrefix]
     [HarmonyPriority(Priority.First)]
-    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result)
+    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result, bool __runOriginal)
     {
-        var mail = __instance.GetComponent<MailboxBehaviour>();
-        if (mail == null || !alt || hold || character is not Player player || MailboxSettingsWindow.LockSmithShowsMenu(__instance))
+        try
+        {
+            // Another mod's prefix (a ward, VRPCore's progression gate) already refused this interaction: leave it refused.
+            if (!__runOriginal)
+                return false;
+            var mail = __instance.GetComponent<MailboxBehaviour>();
+            if (mail == null || !alt || hold || character is not Player player || MailboxSettingsWindow.LockSmithShowsMenu(__instance))
+                return true;
+            __result = true;
+            if (mail.CanConfigure(player))
+                MailboxSettingsWindow.Open(__instance, mail, player);
+            else
+                Trade.TradeNet.Say("Only the owner can change this box.");
+            return false;
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("MailboxSettingsInteractPatch.Prefix", __guardEx);
             return true;
-        __result = true;
-        if (mail.CanConfigure(player))
-            MailboxSettingsWindow.Open(__instance, mail, player);
-        else
-            Trade.TradeNet.Say("Only the owner can change this box.");
-        return false;
+        }
     }
 }
 
@@ -289,42 +307,53 @@ internal static class MailboxSettingsInteractPatch
 internal static class MailboxInteractPatch
 {
     [HarmonyPrefix]
-    private static bool Prefix(Container __instance, Humanoid character, bool hold, ref bool __result)
+    private static bool Prefix(Container __instance, Humanoid character, bool hold, ref bool __result, bool __runOriginal)
     {
-        var mail = __instance.GetComponent<MailboxBehaviour>();
-        if (mail == null || character == null)
-            return true;
-        // A PO box has one door: people who may open it open it; everyone else uses the slot.
-        if (mail.m_singleDoor)
+        try
         {
-            if (character is Player owner && mail.CanOpen(owner))
+            // Another mod's prefix (a ward, VRPCore's progression gate) already refused this interaction: leave it refused.
+            if (!__runOriginal)
+                return false;
+            var mail = __instance.GetComponent<MailboxBehaviour>();
+            if (mail == null || character == null)
                 return true;
+            // A PO box has one door: people who may open it open it; everyone else uses the slot.
+            if (mail.m_singleDoor)
+            {
+                if (character is Player owner && mail.CanOpen(owner))
+                    return true;
+            }
+            else if (!mail.IsPublicSide(character))
+            {
+                return true;
+            }
+
+            __result = true;
+            if (hold || MailboxSendWindow.IsOpen)
+                return false;
+            if (mail.m_singleDoor && mail.SignRaw.Length == 0)
+            {
+                Trade.TradeNet.Say("This PO box has no owner yet.");
+                return false;
+            }
+            if (!mail.AcceptOn)
+            {
+                Trade.TradeNet.Say("This mailbox is closed.");
+                return false;
+            }
+            if (character is Player visitor && !mail.MaySend(visitor))
+            {
+                Trade.TradeNet.Say("You're not on this mailbox's list.");
+                return false;
+            }
+            MailboxSendWindow.Open(mail);
+            return false;
         }
-        else if (!mail.IsPublicSide(character))
+        catch (System.Exception __guardEx)
         {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("MailboxInteractPatch.Prefix", __guardEx);
             return true;
         }
-
-        __result = true;
-        if (hold || MailboxSendWindow.IsOpen)
-            return false;
-        if (mail.m_singleDoor && mail.SignRaw.Length == 0)
-        {
-            Trade.TradeNet.Say("This PO box has no owner yet.");
-            return false;
-        }
-        if (!mail.AcceptOn)
-        {
-            Trade.TradeNet.Say("This mailbox is closed.");
-            return false;
-        }
-        if (character is Player visitor && !mail.MaySend(visitor))
-        {
-            Trade.TradeNet.Say("You're not on this mailbox's list.");
-            return false;
-        }
-        MailboxSendWindow.Open(mail);
-        return false;
     }
 }
 
@@ -335,39 +364,46 @@ internal static class MailboxHoverPatch
     [HarmonyPriority(Priority.Last)]
     private static void Postfix(Container __instance, ref string __result)
     {
-        var mail = __instance.GetComponent<MailboxBehaviour>();
-        if (mail == null || Player.m_localPlayer == null)
-            return;
-
-        var plain = global::Localization.instance.Localize(__instance.m_name);
-        var signed = mail.SignName(plain);
-        if (mail.m_singleDoor)
+        try
         {
-            // Access (LockSmith, wards) decides between the owner's door and the public slot.
-            if (mail.CanOpen(Player.m_localPlayer))
+            var mail = __instance.GetComponent<MailboxBehaviour>();
+            if (mail == null || Player.m_localPlayer == null)
+                return;
+
+            var plain = global::Localization.instance.Localize(__instance.m_name);
+            var signed = mail.SignName(plain);
+            if (mail.m_singleDoor)
             {
-                if (__result.Contains(plain))
-                    __result = __result.Replace(plain, signed);
+                // Access (LockSmith, wards) decides between the owner's door and the public slot.
+                if (mail.CanOpen(Player.m_localPlayer))
+                {
+                    if (__result.Contains(plain))
+                        __result = __result.Replace(plain, signed);
+                    return;
+                }
+                __result = global::Localization.instance.Localize(mail.SignRaw.Length == 0
+                    ? $"{signed}\n<color=grey>No owner yet</color>"
+                    : mail.AcceptOn ? $"{signed}\n[<color=yellow><b>$KEY_Use</b></color>] Send items" : $"{signed}\n<color=grey>Closed for mail</color>");
                 return;
             }
-            __result = global::Localization.instance.Localize(mail.SignRaw.Length == 0
-                ? $"{signed}\n<color=grey>No owner yet</color>"
-                : mail.AcceptOn ? $"{signed}\n[<color=yellow><b>$KEY_Use</b></color>] Send items" : $"{signed}\n<color=grey>Closed for mail</color>");
-            return;
-        }
 
-        if (mail.IsPublicSide(Player.m_localPlayer))
+            if (mail.IsPublicSide(Player.m_localPlayer))
+            {
+                __result = global::Localization.instance.Localize(mail.AcceptOn
+                    ? $"{signed}\n[<color=yellow><b>$KEY_Use</b></color>] Send items"
+                    : $"{signed}\n<color=grey>Closed for mail</color>");
+                return;
+            }
+
+            if (__result.Contains(plain))
+                __result = __result.Replace(plain, signed);   // the back keeps the chest's own text (LockSmith lines and all)
+            // Tell the builder when the back door is open to anyone.
+            if (!mail.m_singleDoor && !mail.IsProtected && __instance.GetComponent<Piece>() is { } piece && piece.GetCreator() == Player.m_localPlayer.GetPlayerID())
+                __result += "\n<color=orange>Not in a ward: anyone can open this back</color>";
+        }
+        catch (System.Exception __guardEx)
         {
-            __result = global::Localization.instance.Localize(mail.AcceptOn
-                ? $"{signed}\n[<color=yellow><b>$KEY_Use</b></color>] Send items"
-                : $"{signed}\n<color=grey>Closed for mail</color>");
-            return;
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("MailboxHoverPatch.Postfix", __guardEx);
         }
-
-        if (__result.Contains(plain))
-            __result = __result.Replace(plain, signed);   // the back keeps the chest's own text (LockSmith lines and all)
-        // Tell the builder when the back door is open to anyone.
-        if (!mail.m_singleDoor && !mail.IsProtected && __instance.GetComponent<Piece>() is { } piece && piece.GetCreator() == Player.m_localPlayer.GetPlayerID())
-            __result += "\n<color=orange>Not in a ward: anyone can open this back</color>";
     }
 }

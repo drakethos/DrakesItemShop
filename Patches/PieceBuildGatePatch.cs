@@ -24,7 +24,7 @@ internal static class PieceBuildGatePatch
         }
 
         harmony.Patch(target, prefix: new HarmonyMethod(typeof(PieceBuildGatePatch), nameof(Prefix)));
-        log.LogInfo($"Piece build gate patched: {target.DeclaringType?.Name}.{target.Name}");
+        log.LogDebug($"Piece build gate patched: {target.DeclaringType?.Name}.{target.Name}");
     }
 
     /// <summary>Tests only: treat the local player as not an admin (the single-player host always is one).</summary>
@@ -41,24 +41,32 @@ internal static class PieceBuildGatePatch
 
     public static bool Prefix(Player __instance, object[] __args)
     {
-        if (__instance == null)
-            return true;
+        try
+        {
+            if (__instance == null)
+                return true;
 
-        var pieceName = __args.Length > 0 && __args[0] is Piece piece && piece != null ? piece.name : "";
-        if (pieceName.Length == 0 && !TryGetGhostPieceName(__instance, out pieceName))
-            return true;
+            var pieceName = __args.Length > 0 && __args[0] is Piece piece && piece != null ? piece.name : "";
+            if (pieceName.Length == 0 && !TryGetGhostPieceName(__instance, out pieceName))
+                return true;
 
-        // Vending machines are server vendors: admins only, whatever AdminOnlyBuildPieces says.
-        var vending = Vending.VendingPiece.IsVending(pieceName);
-        if (!vending && (!ItemShopConfig.AdminOnlyBuildPieces || !ShopPieceRegistrar.IsDrakeShopPiece(pieceName)))
-            return true;
+            // Vending machines are server vendors: admins only, whatever AdminOnlyBuildPieces says.
+            var vending = Vending.VendingPiece.IsVending(pieceName);
+            if (!vending && (!ItemShopConfig.AdminOnlyBuildPieces || !ShopPieceRegistrar.IsDrakeShopPiece(pieceName)))
+                return true;
 
-        if (IsAdmin(__instance))
-            return true;
+            if (IsAdmin(__instance))
+                return true;
 
-        CustomizeLibsAPI.ShowHudMessage(__instance, MessageHud.MessageType.Center,
-            vending ? "Only admins can build vending machines." : "Only admins can build Drake Shop pieces.");
-        return false;
+            CustomizeLibsAPI.ShowHudMessage(__instance, MessageHud.MessageType.Center,
+                vending ? "Only admins can build vending machines." : "Only admins can build Drake Shop pieces.");
+            return false;
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("PieceBuildGatePatch.Prefix", __guardEx);
+            return true;
+        }
     }
 
     private static bool TryGetGhostPieceName(Player player, out string pieceName)

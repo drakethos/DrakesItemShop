@@ -165,9 +165,16 @@ internal static class MatHoverPatch
     [HarmonyPriority(Priority.Last)]
     private static void Postfix(Container __instance, ref string __result)
     {
-        if (__instance.GetComponent<MatBehaviour>() == null || Player.m_localPlayer == null)
-            return;
-        if (Pricing.ShopState.CanManage(__instance, Player.m_localPlayer))
-            __result += "\n[<color=yellow><b>Shift+E</b></color>] Layout tab";
+        try
+        {
+            if (__instance.GetComponent<MatBehaviour>() == null || Player.m_localPlayer == null)
+                return;
+            if (Pricing.ShopState.CanManage(__instance, Player.m_localPlayer))
+                __result += "\n[<color=yellow><b>Shift+E</b></color>] Layout tab";
+        }
+        catch (System.Exception __guardEx)
+        {
+            global::DrakesItemShop.Defense.ModGuard.PatchFailed("MatHoverPatch.Postfix", __guardEx);
+        }
     }
 }

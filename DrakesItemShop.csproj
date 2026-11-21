@@ -33,6 +33,7 @@
     <Reference Include="System" /><Reference Include="System.Core" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Defense\ModGuard.cs" />
     <Compile Include="Config\ItemShopConfig.cs" />
     <Compile Include="Data\ShopDataKeys.cs" />
     <Compile Include="ItemShopPlugin.cs" />

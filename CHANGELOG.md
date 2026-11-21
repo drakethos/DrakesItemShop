@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Defensive against other mods (ModGuard).** Each Harmony patch class is applied on its own: one that cannot be applied (game update, another mod's transpiler) is skipped and named in the log, and the rest of the shop still loads. Errors on methods ItemShop patches are logged as `[Error origin: <mod>]` with the mod whose code threw, once per distinct error; an error in an ItemShop postfix is contained. Every patch method catches its own failures (a prefix falls back to the game method). The shop's chest, mailbox, display-case and card interactions leave an interaction alone when another mod's prefix already refused it (a ward, VRPCore's progression gate). `BepInEx/DrakeMods-compat-report.txt` lists loaded plugins and shared methods; send it with `LogOutput.log` when reporting a conflict. The guard is built into this DLL, so no newer DrakeModsLibs is needed.
+
 ## 0.6.1
 
 Hexium only. Requires **DrakeModsLibs 1.0.5**.
