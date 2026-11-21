@@ -277,13 +277,10 @@ internal static class MailboxSettingsInteractPatch
 {
     [HarmonyPrefix]
     [HarmonyPriority(Priority.First)]
-    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result, bool __runOriginal)
+    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result)
     {
         try
         {
-            // Another mod's prefix (a ward, VRPCore's progression gate) already refused this interaction: leave it refused.
-            if (!__runOriginal)
-                return false;
             var mail = __instance.GetComponent<MailboxBehaviour>();
             if (mail == null || !alt || hold || character is not Player player || MailboxSettingsWindow.LockSmithShowsMenu(__instance))
                 return true;
@@ -307,13 +304,10 @@ internal static class MailboxSettingsInteractPatch
 internal static class MailboxInteractPatch
 {
     [HarmonyPrefix]
-    private static bool Prefix(Container __instance, Humanoid character, bool hold, ref bool __result, bool __runOriginal)
+    private static bool Prefix(Container __instance, Humanoid character, bool hold, ref bool __result)
     {
         try
         {
-            // Another mod's prefix (a ward, VRPCore's progression gate) already refused this interaction: leave it refused.
-            if (!__runOriginal)
-                return false;
             var mail = __instance.GetComponent<MailboxBehaviour>();
             if (mail == null || character == null)
                 return true;

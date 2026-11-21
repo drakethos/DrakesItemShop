@@ -7,13 +7,10 @@ namespace DrakesItemShop.Patches;
 internal static class DisplayCaseInteractPatch
 {
     [HarmonyPrefix]
-    private static bool Prefix(Container __instance, Humanoid character, ref bool __result, bool __runOriginal)
+    private static bool Prefix(Container __instance, Humanoid character, ref bool __result)
     {
         try
         {
-            // Another mod's prefix (a ward, VRPCore's progression gate) already refused this interaction: leave it refused.
-            if (!__runOriginal)
-                return false;
             var display = __instance.GetComponent<DisplayCaseBehaviour>();
             if (display == null || character == null || display.IsStoreSide(character))
                 return true;

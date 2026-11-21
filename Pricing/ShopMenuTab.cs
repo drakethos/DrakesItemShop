@@ -244,13 +244,10 @@ internal static class ShopInteractPatch
 {
     [HarmonyPrefix]
     [HarmonyPriority(Priority.First)]
-    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result, bool __runOriginal)
+    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result)
     {
         try
         {
-            // Another mod's prefix (a ward, VRPCore's progression gate) already refused this interaction: leave it refused.
-            if (!__runOriginal)
-                return false;
             if (alt || !ShopState.IsPiece(__instance) || character is not Player player || !ShopState.IsOpen(__instance))
                 return true;
             if (DisplayCard.BuyCardTag.UnderCrosshair(__instance.transform) != null)
@@ -286,13 +283,10 @@ internal static class ShopSettingsInteractPatch
 {
     [HarmonyPrefix]
     [HarmonyPriority(Priority.First)]
-    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result, bool __runOriginal)
+    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result)
     {
         try
         {
-            // Another mod's prefix (a ward, VRPCore's progression gate) already refused this interaction: leave it refused.
-            if (!__runOriginal)
-                return false;
             if (!alt || hold || !ShopState.IsPiece(__instance) || character is not Player player
                 || Mail.MailboxSettingsWindow.LockSmithShowsMenu(__instance))
                 return true;

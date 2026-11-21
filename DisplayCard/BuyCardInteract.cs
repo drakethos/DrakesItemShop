@@ -61,13 +61,10 @@ internal static class BuyCardInteractPatch
 {
     [HarmonyPrefix]
     [HarmonyPriority(Priority.First)]
-    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result, bool __runOriginal)
+    private static bool Prefix(Container __instance, Humanoid character, bool hold, bool alt, ref bool __result)
     {
         try
         {
-            // Another mod's prefix (a ward, VRPCore's progression gate) already refused this interaction: leave it refused.
-            if (!__runOriginal)
-                return false;
             if (alt || __instance.GetComponent<BuyCardShelf>() == null || character is not Player player)
                 return true;
             if (BuyCardTag.UnderCrosshair(__instance.transform) is not { } card)
