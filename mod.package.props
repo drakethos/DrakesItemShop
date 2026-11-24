@@ -10,10 +10,11 @@
     <ModInfoClass>ItemShopPlugin</ModInfoClass>
     <Description>Finally have your perfect shop in Valheim. Open-for-business shops on display pieces (coin or item OR prices), free-layout mats, racks, display cases, player trading, and mail for RP servers. Early beta: back up your world and report bugs!</Description>
     <WebsiteUrl>https://github.com/drakethos/DrakesItemShop</WebsiteUrl>
+    <!-- DrakeModsLibs is compiled into this mod's DLL (DrakeModsLibs/Embed); players don't install DrakeModsLibs. -->
+    <EmbedDrakeModsLibs>true</EmbedDrakeModsLibs>
   </PropertyGroup>
   <ItemGroup>
     <ThunderstoreDependency Include="denikson-BepInExPack_Valheim-5.4.2351" />
     <ThunderstoreDependency Include="ValheimModding-Jotunn-2.30.2" />
-    <ThunderstoreDependency Include="DrakeMods-DrakeModsLibs-1.0.5" />
   </ItemGroup>
 </Project>

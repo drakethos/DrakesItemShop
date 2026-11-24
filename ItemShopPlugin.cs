@@ -13,7 +13,8 @@ namespace DrakesItemShop;
 
 [BepInPlugin(GUID, ModName, Version)]
 [BepInDependency(Main.ModGuid)]
-[BepInDependency(CustomizeLibsPlugin.GUID, BepInDependency.DependencyFlags.HardDependency)]
+// DrakeModsLibs is compiled into this mod. Soft: loads the Libs settings plugin (and an old standalone Libs) first.
+[BepInDependency(CustomizeLibsPlugin.GUID, BepInDependency.DependencyFlags.SoftDependency)]
 public partial class ItemShopPlugin : BaseUnityPlugin
 {
     public static ItemShopPlugin? Instance { get; private set; }
@@ -23,6 +24,7 @@ public partial class ItemShopPlugin : BaseUnityPlugin
 
     private void Awake()
     {
+        DrakeModsLibs.DrakeLibs.Attach(this);
         Instance = this;
         LogSource = Logger;
         // BepInEx rewrites the whole .cfg on every Bind by default: batch them into one save.
