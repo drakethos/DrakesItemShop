@@ -25,6 +25,7 @@ public partial class ItemShopPlugin : BaseUnityPlugin
     private void Awake()
     {
         DrakeModsLibs.DrakeLibs.Attach(this);
+        DrakeModsLibs.DrakeLibs.Use(DrakeModsLibs.LibsFeature.ItemDisplay | DrakeModsLibs.LibsFeature.ItemLook | DrakeModsLibs.LibsFeature.Stacks);
         Instance = this;
         LogSource = Logger;
         // BepInEx rewrites the whole .cfg on every Bind by default: batch them into one save.
