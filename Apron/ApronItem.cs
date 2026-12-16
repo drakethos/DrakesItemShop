@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using DrakesItemShop.Pieces;
 using HarmonyLib;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
+using DrakesForge.Runtime;
 using UnityEngine;
 
 namespace DrakesItemShop.Apron;
@@ -33,7 +31,7 @@ internal static class ApronItem
         {
             // An ordinary lit piece material (plain texture and colour). The cape's own creature-shader material has hue / style
             // controls that turned cream cloth black and brown leather red.
-            var chest = PrefabManager.Instance.GetPrefab("piece_chest_wood");
+            var chest = ForgeContent.GetPrefab("piece_chest_wood");
             ClothMaterial = chest == null ? null
                 : chest.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials)
                     .FirstOrDefault(m => m != null && m.shader != null && m.shader.name == "Custom/Piece");
@@ -49,16 +47,16 @@ internal static class ApronItem
     private static void RegisterOne(ApronStyle style)
     {
         var token = "$" + style.PrefabName.ToLowerInvariant();
-        var config = new ItemConfig
+        var config = new ForgeItemConfig
         {
             Name = token + "_name",
             Description = token + "_desc",
             CraftingStation = CraftingStations.Workbench,
             Icon = ApronArt.Icon(style),
             Requirements = DisplayCasePiece.ParseCost(style.Cost, style.PrefabName)
-                .Select(c => new RequirementConfig(c.Item, c.Amount, 0, true)).ToArray(),
+                .Select(c => new ForgeRequirement(c.Item, c.Amount, 0, true)).ToArray(),
         };
-        var apron = new CustomItem(style.PrefabName, CloneSource, config);
+        var apron = new ForgeItem(style.PrefabName, CloneSource, config);
         if (apron.ItemDrop == null)
         {
             ItemShopPlugin.LogSource?.LogError($"[Apron] clone '{CloneSource}' has no ItemDrop.");
@@ -78,7 +76,7 @@ internal static class ApronItem
         shared.m_weight = 0.5f;
         shared.m_equipStatusEffect = Effect();
 
-        ItemManager.Instance.AddItem(apron);
+        ForgeContent.AddItem(apron);
         apron.ItemDrop.m_itemData.m_dropPrefab = apron.ItemPrefab;
         ItemShopPlugin.LogSource?.LogInfo($"[Apron] Registered {style.PrefabName}");
     }
@@ -91,7 +89,7 @@ internal static class ApronItem
         effect.name = EffectName;
         effect.m_name = "$drake_shopapron_effect";
         effect.m_tooltip = "$drake_shopapron_effect_tip";
-        ItemManager.Instance.AddStatusEffect(new CustomStatusEffect(effect, false));
+        ForgeContent.AddStatusEffect(effect);
         return _effect = effect;
     }
 }

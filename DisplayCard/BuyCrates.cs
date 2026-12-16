@@ -40,7 +40,7 @@ internal sealed class CrateKind
     public static CrateKind? Find(string prefab) => All.FirstOrDefault(k => k.Prefab == prefab);
 
     public Sprite? Icon =>
-        Jotunn.Managers.PieceManager.Instance.GetPiece(Prefab)?.Piece is { } piece ? piece.m_icon : null;
+        DrakesForge.Runtime.ForgeContent.GetPiece(Prefab)?.Piece is { } piece ? piece.m_icon : null;
 }
 
 /// <summary>One crate in a stand's layout: which look, which floor cell (its first cell), and which bought item it holds.</summary>

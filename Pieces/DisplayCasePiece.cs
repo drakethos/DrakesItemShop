@@ -4,9 +4,7 @@ using System.Linq;
 using DrakeModsLibs.Forge;
 using DrakesItemShop.Config;
 using DrakesItemShop.Data;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
+using DrakesForge.Runtime;
 using UnityEngine;
 
 namespace DrakesItemShop.Pieces;
@@ -89,16 +87,16 @@ internal static class DisplayCasePiece
 
     private static void Register(Variant variant)
     {
-        var pieceConfig = new PieceConfig
+        var pieceConfig = new ForgePieceConfig
         {
             Name = $"${variant.Token}_name",
             Description = $"${variant.Token}_desc",
             PieceTable = PieceTables.Hammer,
             Category = ShopPieceCategories.DrakeShop,
-            Requirements = ParseCost(variant.Cost(), variant.Name).Select(c => new RequirementConfig(c.Item, c.Amount, 0, true)).ToArray(),
+            Requirements = ParseCost(variant.Cost(), variant.Name).Select(c => new ForgeRequirement(c.Item, c.Amount, 0, true)).ToArray(),
         };
 
-        var customPiece = new CustomPiece(variant.Name, ShopVanillaPrefabs.DisplayCase, pieceConfig);
+        var customPiece = new ForgePiece(variant.Name, ShopVanillaPrefabs.DisplayCase, pieceConfig);
         if (!customPiece.IsValid())
         {
             ItemShopPlugin.LogSource?.LogError($"Failed to register {variant.Name} — clone '{ShopVanillaPrefabs.DisplayCase}' has no Piece.");
@@ -123,14 +121,14 @@ internal static class DisplayCasePiece
         if (prefab.GetComponent<DisplayCard.BuyCardShelf>() == null)
             prefab.AddComponent<DisplayCard.BuyCardShelf>();
 
-        PieceManager.Instance.AddPiece(customPiece);
+        ForgeContent.AddPiece(customPiece);
         // Leather trays share the jute tray icon — extra icon bakes were blowing VRAM on Intel iGPUs.
         var leather = variant.Name is ShopPieceNames.DisplayMatWolf or ShopPieceNames.DisplayMatLox
             or ShopPieceNames.DisplayMatWolfSmall or ShopPieceNames.DisplayMatLoxSmall;
         if (leather)
         {
             var donor = variant.Name.Contains("Small") ? ShopPieceNames.DisplayMatSmall : ShopPieceNames.DisplayMat;
-            if (PieceManager.Instance.GetPiece(donor)?.Piece?.m_icon is { } shared)
+            if (ForgeContent.GetPiece(donor)?.Piece?.m_icon is { } shared)
                 customPiece.Piece.m_icon = shared;
             else
                 PieceIcons.Render(customPiece.Piece, variant.IconYaw);
@@ -147,7 +145,7 @@ internal static class DisplayCasePiece
             return;
         foreach (var variant in Variants)
         {
-            if (PieceManager.Instance.GetPiece(variant.Name)?.Piece is not { } piece)
+            if (ForgeContent.GetPiece(variant.Name)?.Piece is not { } piece)
                 continue;
             var resources = new List<Piece.Requirement>();
             foreach (var (item, amount) in ParseCost(variant.Cost(), variant.Name))

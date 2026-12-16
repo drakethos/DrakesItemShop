@@ -36,7 +36,7 @@ internal static class PieceBuildGatePatch
             return false;
         if (ZNet.instance != null && ZNet.instance.IsServer() && player == Player.m_localPlayer)
             return true;
-        return Jotunn.Managers.SynchronizationManager.Instance?.PlayerIsAdmin == true && player == Player.m_localPlayer;
+        return player == Player.m_localPlayer && DrakeModsLibs.Permissions.DrakePlayerIdentity.IsValheimAdmin(player);
     }
 
     public static bool Prefix(Player __instance, object[] __args)

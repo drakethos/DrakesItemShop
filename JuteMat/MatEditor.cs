@@ -2,9 +2,7 @@ using System;
 using System.Linq;
 using DrakesItemShop.Data;
 using DrakesItemShop.Pieces;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
+using DrakesForge.Runtime;
 using UnityEngine;
 
 namespace DrakesItemShop.Mats;
@@ -62,17 +60,17 @@ internal static class MatPiece
 
     private static void Register(Variant variant)
     {
-        var config = new PieceConfig
+        var config = new ForgePieceConfig
         {
             Name = $"${variant.Token}_name",
             Description = $"${variant.Token}_desc",
             PieceTable = PieceTables.Hammer,
             Category = ShopPieceCategories.DrakeShop,
             Requirements = DisplayCasePiece.ParseCost(variant.Cost, variant.Name)
-                .Select(c => new RequirementConfig(c.Item, c.Amount, 0, true)).ToArray(),
+                .Select(c => new ForgeRequirement(c.Item, c.Amount, 0, true)).ToArray(),
         };
 
-        var piece = new CustomPiece(variant.Name, ShopVanillaPrefabs.DisplayCase, config);
+        var piece = new ForgePiece(variant.Name, ShopVanillaPrefabs.DisplayCase, config);
         if (!piece.IsValid())
         {
             ItemShopPlugin.LogSource?.LogError($"Failed to register {variant.Name}: clone '{ShopVanillaPrefabs.DisplayCase}' has no Piece.");
@@ -94,11 +92,11 @@ internal static class MatPiece
             TrySetGroundPiece(pieceComp, true);
         }
 
-        PieceManager.Instance.AddPiece(piece);
+        ForgeContent.AddPiece(piece);
         // One icon bake for the jute mat; leather variants reuse it (avoids extra RenderManager VRAM).
         if (variant.Name == PieceName)
             PieceIcons.Render(piece.Piece, 25f);
-        else if (PieceManager.Instance.GetPiece(PieceName)?.Piece?.m_icon is { } shared)
+        else if (ForgeContent.GetPiece(PieceName)?.Piece?.m_icon is { } shared)
             piece.Piece.m_icon = shared;
         else
             PieceIcons.Render(piece.Piece, 25f);

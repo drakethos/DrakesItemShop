@@ -1,6 +1,6 @@
 using System.Linq;
 using DrakeModsLibs.Forge;
-using Jotunn.Managers;
+using DrakesForge.Runtime;
 using UnityEngine;
 
 namespace DrakesItemShop.Pieces;
@@ -48,7 +48,7 @@ internal static class RugFabric
 
     private static Material? Find(string rugPrefab, string? rugMaterial)
     {
-        var prefab = PrefabManager.Instance.GetPrefab(rugPrefab);
+        var prefab = ForgeContent.GetPrefab(rugPrefab);
         if (prefab == null)
             return null;
         var materials = prefab.GetComponentsInChildren<Renderer>(true)

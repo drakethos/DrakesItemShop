@@ -3,9 +3,7 @@ using System.Linq;
 using BepInEx.Configuration;
 using DrakesItemShop.Data;
 using DrakesItemShop.Pieces;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
+using DrakesForge.Runtime;
 using UnityEngine;
 
 namespace DrakesItemShop.Mail;
@@ -77,17 +75,17 @@ internal static class PostWallPiece
 
     private static void Register(Variant variant)
     {
-        var pieceConfig = new PieceConfig
+        var pieceConfig = new ForgePieceConfig
         {
             Name = $"${variant.Token}_name",
             Description = $"${variant.Token}_desc",
             PieceTable = PieceTables.Hammer,
             Category = ShopPieceCategories.DrakeShop,
             Requirements = DisplayCasePiece.ParseCost(variant.Cost, variant.Name)
-                .Select(c => new RequirementConfig(c.Item, c.Amount, 0, true)).ToArray(),
+                .Select(c => new ForgeRequirement(c.Item, c.Amount, 0, true)).ToArray(),
         };
 
-        var customPiece = new CustomPiece(variant.Name, ShopVanillaPrefabs.DisplayCase, pieceConfig);
+        var customPiece = new ForgePiece(variant.Name, ShopVanillaPrefabs.DisplayCase, pieceConfig);
         if (!customPiece.IsValid())
         {
             ItemShopPlugin.LogSource?.LogError($"Failed to register {variant.Name}: clone '{ShopVanillaPrefabs.DisplayCase}' has no Piece.");
@@ -107,7 +105,7 @@ internal static class PostWallPiece
             section.m_cells = variant.Cells;
         }
 
-        PieceManager.Instance.AddPiece(customPiece);
+        ForgeContent.AddPiece(customPiece);
         PieceIcons.Render(customPiece.Piece, 25f);
         ItemShopPlugin.LogSource?.LogInfo($"Registered piece {variant.Name} (clone: {ShopVanillaPrefabs.DisplayCase})");
     }

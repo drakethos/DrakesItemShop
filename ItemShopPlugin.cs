@@ -6,13 +6,11 @@ using DrakesItemShop.Patches;
 using DrakesItemShop.Pieces;
 using DrakeModsLibs;
 using HarmonyLib;
-using Jotunn;
-using Jotunn.Managers;
+using DrakesForge.Runtime;
 
 namespace DrakesItemShop;
 
 [BepInPlugin(GUID, ModName, Version)]
-[BepInDependency(Main.ModGuid)]
 [BepInDependency(CustomizeLibsPlugin.GUID, BepInDependency.DependencyFlags.HardDependency)]
 public partial class ItemShopPlugin : BaseUnityPlugin
 {
@@ -34,7 +32,9 @@ public partial class ItemShopPlugin : BaseUnityPlugin
         ItemShopLocalization.Init();
         _harmony.PatchAll();
         PieceBuildGatePatch.TryApply(_harmony, Logger);
-        PrefabManager.OnVanillaPrefabsAvailable += RegisterWhenPrefabsReady;
+        // Forge (compiled in) must make Valheim's assets loadable before its loader starts: from Awake.
+        ForgeContent.Init();
+        ForgeContent.PrefabsAvailable += RegisterWhenPrefabsReady;
         Mail.MailboxMenuTab.Register();
         // Registration order is the tab order in the shared menu: Shop, Buy, Layout.
         Pricing.ShopMenuTab.Register();
@@ -60,7 +60,7 @@ public partial class ItemShopPlugin : BaseUnityPlugin
 
     private static void RegisterWhenPrefabsReady()
     {
-        PrefabManager.OnVanillaPrefabsAvailable -= RegisterWhenPrefabsReady;
+        ForgeContent.PrefabsAvailable -= RegisterWhenPrefabsReady;
         ShopPieceRegistrar.RegisterAll();
     }
 }

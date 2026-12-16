@@ -1,5 +1,5 @@
 using DrakesItemShop.Data;
-using Jotunn.Managers;
+using DrakesForge.Runtime;
 
 namespace DrakesItemShop.Pieces;
 
@@ -12,7 +12,7 @@ internal static class ShopPieceRegistrar
         if (_categoryRegistered)
             return;
 
-        PieceManager.Instance.AddPieceCategory(ShopPieceCategories.DrakeShop);
+        ForgeContent.AddPieceCategory(ShopPieceCategories.DrakeShop, "$" + ShopPieceCategories.DrakeShopLocalizationKey);
         _categoryRegistered = true;
         ItemShopPlugin.LogSource?.LogInfo($"Hammer category registered: {ShopPieceCategories.DrakeShop}");
     }

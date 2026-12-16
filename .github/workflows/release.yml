@@ -13,6 +13,11 @@ on:
 permissions:
   contents: write
 
+env:
+  # DrakesAssetForge commit whose Forge/Embed/DrakesForge.Content.targets is compiled into ItemShop (no Jotunn).
+  # Must be pushed to drakethos/DrakesAssetForge before tagging.
+  FORGE_REF: f0eef949907ea0d42da50dc4da6095b558ccce5c
+
 jobs:
   build-and-release:
     # ubuntu-22.04: mono-complete + nuget are pre-installed.
@@ -25,6 +30,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Checkout DrakesAssetForge (Forge content API, compiled in)
+        uses: actions/checkout@v4
+        with:
+          repository: drakethos/DrakesAssetForge
+          ref: ${{ env.FORGE_REF }}
+          path: forge
 
       # ── Version from mod.package.props (must match release tag v{Version}) ───
       - name: Resolve release version
@@ -142,6 +154,7 @@ jobs:
             /p:CorlibPath="$MANAGED" \
             /p:PublicizedAssembliesPath="$MANAGED/publicized_assemblies" \
             /p:WorkshopLibsDll="${WORKSHOP_LIBS_DLL}" \
+            /p:DrakesForgeContentTargets="$(pwd)/forge/Forge/Embed/DrakesForge.Content.targets" \
             /p:Version="${{ steps.ver.outputs.version }}" \
             /t:Build \
             /v:minimal
@@ -227,7 +240,7 @@ jobs:
             echo
             echo "## Install"
             echo "- **Hexium:** https://valheim.hexium.gg/mods/DrakeMods/DrakesItemShop (dependencies install automatically)."
-            echo "- **Zip below:** use your mod manager's \"Import local mod\", or extract into \`BepInEx/plugins/DrakeMods-DrakesItemShop/\` and install DrakeModsLibs + Jotunn yourself."
+            echo "- **Zip below:** use your mod manager's \"Import local mod\", or extract into \`BepInEx/plugins/DrakeMods-DrakesItemShop/\` and install DrakeModsLibs yourself."
             echo
             echo "---"
             echo "Full history: [CHANGELOG.md](https://github.com/${REPO}/blob/${TAG}/CHANGELOG.md) | How to use it: [README](https://github.com/${REPO}/blob/${TAG}/README.md)"

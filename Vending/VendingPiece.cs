@@ -3,9 +3,7 @@ using System.Linq;
 using DrakeModsLibs.Forge;
 using DrakesItemShop.Data;
 using DrakesItemShop.Pieces;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
+using DrakesForge.Runtime;
 using UnityEngine;
 
 namespace DrakesItemShop.Vending;
@@ -60,17 +58,17 @@ internal static class VendingPiece
 
     private static void Register(Variant variant)
     {
-        var pieceConfig = new PieceConfig
+        var pieceConfig = new ForgePieceConfig
         {
             Name = $"${variant.Token}_name",
             Description = $"${variant.Token}_desc",
             PieceTable = PieceTables.Hammer,
             Category = ShopPieceCategories.DrakeShop,
             Requirements = DisplayCasePiece.ParseCost(Cost, variant.Name)
-                .Select(c => new RequirementConfig(c.Item, c.Amount, 0, true)).ToArray(),
+                .Select(c => new ForgeRequirement(c.Item, c.Amount, 0, true)).ToArray(),
         };
 
-        var customPiece = new CustomPiece(variant.Name, ShopVanillaPrefabs.DisplayCase, pieceConfig);
+        var customPiece = new ForgePiece(variant.Name, ShopVanillaPrefabs.DisplayCase, pieceConfig);
         if (!customPiece.IsValid())
         {
             ItemShopPlugin.LogSource?.LogError($"Failed to register {variant.Name}: clone '{ShopVanillaPrefabs.DisplayCase}' has no Piece.");
@@ -98,7 +96,7 @@ internal static class VendingPiece
         // Runes and lamps: an unlit colour the behaviour swaps for a glowing one when the vendor is in service.
         ForgeLook.Material(prefab, "Glow", null, "Candle_resin_bogwitch", "candle_mat", null, VendingBehaviour.MakeGlow);
         // The window: clear glass instead of the recipe's frosted crystal, so the goods behind it can be seen.
-        if (PrefabManager.Cache.GetPrefab<Material>("candle_mat") is { } standard)
+        if (ForgeContent.Find<Material>("candle_mat") is { } standard)
         {
             var glass = new Material(standard) { name = "drake_vending_glass" };
             VendingBehaviour.MakeClearGlass(glass);
@@ -108,7 +106,7 @@ internal static class VendingPiece
         }
 
         prefab.AddComponent<VendingBehaviour>();
-        PieceManager.Instance.AddPiece(customPiece);
+        ForgeContent.AddPiece(customPiece);
         PieceIcons.Render(customPiece.Piece, 25f);
         ItemShopPlugin.LogSource?.LogInfo($"Registered piece {variant.Name} (trader: {variant.Trader})");
     }

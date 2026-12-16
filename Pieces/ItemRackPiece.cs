@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using DrakesItemShop.Config;
 using DrakesItemShop.Data;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
+using DrakesForge.Runtime;
 using UnityEngine;
 
 namespace DrakesItemShop.Pieces;
@@ -108,17 +106,17 @@ internal static class ItemRackPiece
 
     private static void Register(Variant variant)
     {
-        var pieceConfig = new PieceConfig
+        var pieceConfig = new ForgePieceConfig
         {
             Name = $"${variant.Token}_name",
             Description = $"${variant.Token}_desc",
             PieceTable = PieceTables.Hammer,
             Category = ShopPieceCategories.DrakeShop,
             Requirements = DisplayCasePiece.ParseCost(ItemShopConfig.RackCost(variant), variant.Name)
-                .Select(c => new RequirementConfig(c.Item, c.Amount, 0, true)).ToArray(),
+                .Select(c => new ForgeRequirement(c.Item, c.Amount, 0, true)).ToArray(),
         };
 
-        var customPiece = new CustomPiece(variant.Name, ShopVanillaPrefabs.DisplayCase, pieceConfig);
+        var customPiece = new ForgePiece(variant.Name, ShopVanillaPrefabs.DisplayCase, pieceConfig);
         if (!customPiece.IsValid())
         {
             ItemShopPlugin.LogSource?.LogError($"Failed to register {variant.Name} — clone '{ShopVanillaPrefabs.DisplayCase}' has no Piece.");
@@ -138,7 +136,7 @@ internal static class ItemRackPiece
         behaviour.m_front = variant.Front;
         behaviour.m_pitch = variant.Rows[0].Length > 1 ? Mathf.Abs(variant.Rows[0][0].x - variant.Rows[0][1].x) : 0.6f;
 
-        PieceManager.Instance.AddPiece(customPiece);
+        ForgeContent.AddPiece(customPiece);
         PieceIcons.Render(customPiece.Piece, 25f);
         ItemShopPlugin.LogSource?.LogInfo($"Registered piece {variant.Name} (clone: {ShopVanillaPrefabs.DisplayCase})");
     }
@@ -150,7 +148,7 @@ internal static class ItemRackPiece
             return;
         foreach (var variant in Variants)
         {
-            if (PieceManager.Instance.GetPiece(variant.Name)?.Piece is not { } piece)
+            if (ForgeContent.GetPiece(variant.Name)?.Piece is not { } piece)
                 continue;
             var resources = new List<Piece.Requirement>();
             foreach (var (item, amount) in DisplayCasePiece.ParseCost(ItemShopConfig.RackCost(variant), variant.Name))

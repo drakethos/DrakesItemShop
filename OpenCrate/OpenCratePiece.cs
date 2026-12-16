@@ -2,9 +2,7 @@ using System;
 using System.Linq;
 using DrakesItemShop.Data;
 using DrakesItemShop.Pieces;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
+using DrakesForge.Runtime;
 using UnityEngine;
 
 namespace DrakesItemShop.OpenCrate;
@@ -76,17 +74,17 @@ internal static class OpenCratePiece
 
     private static void Register(Variant variant)
     {
-        var config = new PieceConfig
+        var config = new ForgePieceConfig
         {
             Name = $"${variant.Token}_name",
             Description = $"${variant.Token}_desc",
             PieceTable = PieceTables.Hammer,
             Category = ShopPieceCategories.DrakeShop,
             Requirements = DisplayCasePiece.ParseCost(variant.Cost, variant.Name)
-                .Select(c => new RequirementConfig(c.Item, c.Amount, 0, true)).ToArray(),
+                .Select(c => new ForgeRequirement(c.Item, c.Amount, 0, true)).ToArray(),
         };
 
-        var piece = new CustomPiece(variant.Name, ShopVanillaPrefabs.DisplayCase, config);
+        var piece = new ForgePiece(variant.Name, ShopVanillaPrefabs.DisplayCase, config);
         if (!piece.IsValid())
         {
             ItemShopPlugin.LogSource?.LogError(
@@ -118,7 +116,7 @@ internal static class OpenCratePiece
         behaviour.OuterHeight = variant.Height;
         behaviour.StackRowsUp = variant.StackRowsUp;
 
-        PieceManager.Instance.AddPiece(piece);
+        ForgeContent.AddPiece(piece);
         PieceIcons.Render(piece.Piece, variant.IconYaw);
         ItemShopPlugin.LogSource?.LogInfo(
             $"Registered {variant.Name} ({variant.Width}×{variant.Depth}×{variant.Height}, inv {variant.InvW}×{variant.InvH})");
