@@ -81,7 +81,8 @@ internal sealed class SellWindow
         _window.Body.schedule.Execute(() =>
         {
             var player = Player.m_localPlayer;
-            if (_window.IsOpen && (player == null || Vector3.Distance(player.transform.position, _shop.transform.position) > CloseDistance))
+            // The piece can be removed while the window is open: close instead of reading its transform.
+            if (_window.IsOpen && (_shop == null || player == null || Vector3.Distance(player.transform.position, _shop.transform.position) > CloseDistance))
                 _window.Close();
         }).Every(500);
     }

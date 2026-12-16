@@ -112,12 +112,17 @@ internal sealed class MailboxSendWindow
         _window.Footer.Add(_send);
         _window.ShowFooter(true);
 
-        _window.Closed = () => _mail.SetFlap(false);
+        _window.Closed = () =>
+        {
+            if (_mail != null)
+                _mail.SetFlap(false);
+        };
         // Walking away closes it, so the flap never stays up.
         _window.Body.schedule.Execute(() =>
         {
             var player = Player.m_localPlayer;
-            if (_window.IsOpen && (player == null || Vector3.Distance(player.transform.position, _mail.transform.position) > CloseDistance))
+            // The piece can be removed while the window is open: close instead of reading its transform.
+            if (_window.IsOpen && (_mail == null || player == null || Vector3.Distance(player.transform.position, _mail.transform.position) > CloseDistance))
                 _window.Close();
         }).Every(500);
     }
