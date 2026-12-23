@@ -30,7 +30,7 @@ internal static class Mailbox
         // Material: Wood
         ForgeLook.Material(prefab, "Wood", null, "wood_window", "window_wood", null, null);
         // Material: Metal
-        ForgeLook.Material(prefab, "Metal", null, "iron_grate", "metalwall", null, null);
+        ForgeLook.Material(prefab, "Metal", null, "IronNails", "ironnails", null, null);
         // Material: Cloth
         ForgeLook.Material(prefab, "Cloth", null, "wood_window", "window_wood", null, null);
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using DrakesItemShop.Pieces;
 using HarmonyLib;
+using DrakeModsLibs.Forge;
 using DrakesForge.Runtime;
 using UnityEngine;
 
@@ -10,23 +11,22 @@ namespace DrakesItemShop.Apron;
 
 /// <summary>
 /// The shopkeeper aprons: cape-slot cosmetics (so they layer over any armor) that carry a little extra, "Open for business".
-/// Each item is a clone of the linen cape with its cape mesh removed; what you see on the body is built by <see cref="ApronBody"/>
-/// from the numbers in <see cref="ApronTuning"/> (which <see cref="ApronTuner"/> lets you change live) and the item's
-/// <see cref="ApronStyle"/> (colours, bib or waist apron, pocket, studs).
+/// Each item is a clone of the linen cape whose worn mesh ("attach_skin") is swapped for an apron tailored to the player's body
+/// (<see cref="ApronMeshes"/>), so the game wears, animates and shows it like any other clothing; <see cref="ApronFit"/> lets it
+/// out over the armour underneath.
 /// </summary>
 internal static class ApronItem
 {
     internal const string EffectName = "SE_Drake_Shopkeeper";
     private const string CloneSource = "CapeLinen";
 
-    /// <summary>A lit piece material borrowed for the apron's cloth and straps (its texture and colour are replaced).</summary>
-    internal static Material? ClothMaterial;
+    /// <summary>A lit piece material borrowed for the apron (its texture and colour are replaced).</summary>
+    private static Material? ClothMaterial;
 
     private static StatusEffect? _effect;
 
     internal static void Register()
     {
-        ApronStyles.Index();
         try
         {
             // An ordinary lit piece material (plain texture and colour). The cape's own creature-shader material has hue / style
@@ -52,7 +52,7 @@ internal static class ApronItem
             Name = token + "_name",
             Description = token + "_desc",
             CraftingStation = CraftingStations.Workbench,
-            Icon = ApronArt.Icon(style),
+            Icon = ForgeTextures.Sprite(typeof(ApronItem).Assembly, style.PrefabName + "_icon.png"),
             Requirements = DisplayCasePiece.ParseCost(style.Cost, style.PrefabName)
                 .Select(c => new ForgeRequirement(c.Item, c.Amount, 0, true)).ToArray(),
         };
@@ -63,9 +63,7 @@ internal static class ApronItem
             return;
         }
 
-        // The cape mesh goes: what you wear is built at runtime. The dropped model (a folded cloth) stays.
-        if (apron.ItemPrefab.transform.Find("attach_skin") is { } cape)
-            UnityEngine.Object.DestroyImmediate(cape.gameObject);
+        Dress(apron.ItemPrefab, style);
 
         var shared = apron.ItemDrop.m_itemData.m_shared;
         shared.m_armor = 0f;
@@ -79,6 +77,53 @@ internal static class ApronItem
         ForgeContent.AddItem(apron);
         apron.ItemDrop.m_itemData.m_dropPrefab = apron.ItemPrefab;
         ItemShopPlugin.LogSource?.LogInfo($"[Apron] Registered {style.PrefabName}");
+    }
+
+    /// <summary>Swaps the cape hanging from "attach_skin" for the apron. The dropped model (a folded cloth) stays.</summary>
+    private static void Dress(GameObject prefab, ApronStyle style)
+    {
+        var worn = prefab.transform.Find("attach_skin");
+        var cape = worn != null ? worn.GetComponentInChildren<SkinnedMeshRenderer>(true) : null;
+        if (worn == null || cape == null || cape.sharedMesh == null)
+        {
+            ItemShopPlugin.LogSource?.LogError($"[Apron] {style.PrefabName}: '{CloneSource}' has no worn mesh to replace.");
+            return;
+        }
+
+        // Capes, armour and both bodies share one skeleton and one set of bind poses.
+        var pattern = ApronMeshes.Get(style.Shape, false);
+        pattern.Shared ??= ApronMeshes.Build(pattern, cape.sharedMesh.bindposes);
+        var go = new GameObject("drake_apron") { layer = cape.gameObject.layer };
+        go.transform.SetParent(worn, false);
+        var renderer = go.AddComponent<SkinnedMeshRenderer>();
+        renderer.sharedMesh = pattern.Shared;
+        renderer.sharedMaterial = Cloth(style);
+        renderer.localBounds = cape.localBounds;
+        UnityEngine.Object.DestroyImmediate(cape.gameObject);
+        (worn.GetComponent<ApronFit>() ?? worn.gameObject.AddComponent<ApronFit>()).m_shape = style.Shape;
+    }
+
+    private static Material Cloth(ApronStyle style)
+    {
+        var material = ClothMaterial != null ? new Material(ClothMaterial) : new Material(Shader.Find("Standard"));
+        material.name = style.PrefabName;
+        material.color = new Color(1f, 0.94f, 0.86f);   // a little warm: the game's blue shade turns plain cream teal
+        if (ForgeTextures.Load(typeof(ApronItem).Assembly, style.PrefabName + ".png") is { } texture)
+        {
+            texture.wrapMode = TextureWrapMode.Repeat;  // the belt and straps run their leather round more than once
+            material.mainTexture = texture;
+        }
+        // No inherited normal map, gloss map or glow from the borrowed material.
+        foreach (var property in new[] { "_BumpMap", "_MetallicGlossMap", "_EmissionMap", "_NormalTex", "_MetalGlossTex" })
+            if (material.HasProperty(property))
+                material.SetTexture(property, null);
+        if (material.HasProperty("_EmissionColor"))
+            material.SetColor("_EmissionColor", Color.black);
+        if (material.HasProperty("_Glossiness"))
+            material.SetFloat("_Glossiness", 0.05f);
+        if (material.HasProperty("_Metallic"))
+            material.SetFloat("_Metallic", 0f);
+        return material;
     }
 
     private static StatusEffect Effect()
@@ -95,7 +140,7 @@ internal static class ApronItem
 }
 
 #if DEBUG
-/// <summary>While the fitting is being worked out: one of each apron in your inventory on entering the world (config 09 Apron).</summary>
+/// <summary>For trying them on: one of each apron in your inventory on entering the world (config 09 Apron).</summary>
 [HarmonyPatch(typeof(Player), "OnSpawned")]
 internal static class ApronGivePatch
 {
@@ -150,11 +195,9 @@ internal static class ApronSettings
 
 #if DEBUG
     private static BepInEx.Configuration.ConfigEntry<bool>? _give;
-    private static BepInEx.Configuration.ConfigEntry<KeyCode>? _key;
 
     internal static bool GiveApron => _give?.Value ?? false;
 
-    internal static KeyCode TunerKey => _key?.Value ?? KeyCode.F8;
 #endif
 
     /// <summary>Synced entries <see cref="Bind"/> registers (for the mod's expected-count check).</summary>
@@ -174,8 +217,6 @@ internal static class ApronSettings
 #if DEBUG
         _give = config.Bind(section, "Give apron", false,
             "Debug builds only: put one of each apron in your inventory when you enter the world (once per game start).");
-        _key = config.Bind(section, "Tuner key", KeyCode.F8,
-            "Debug builds only: opens the apron fitting room (Save writes BepInEx/config/DrakesItemShop.apron.json).");
 #endif
     }
 }

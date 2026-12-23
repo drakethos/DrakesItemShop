@@ -1,0 +1,144 @@
+{
+  "name": "M-03 trade counter",
+  "timeout": 90,
+  "steps": [
+    {
+      "do": "spawn",
+      "prefab": "Drake_TradeCounter",
+      "dz": 6,
+      "dx": 0,
+      "as": "it"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "target": "it",
+        "yaw": 205,
+        "focus": 0.6,
+        "dist": 2.3,
+        "pitch": 22
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "counter-customer",
+      "clean": true
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "target": "it",
+        "yaw": -25,
+        "focus": 0.6,
+        "dist": 2.3,
+        "pitch": 24
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "counter-shop",
+      "clean": true
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "model.moved",
+      "args": {
+        "target": "it",
+        "part": "gold_drawer"
+      },
+      "label": "cash drawer shut",
+      "max": 0.1
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "target": "it",
+        "yaw": -30,
+        "focus": 0.95,
+        "dist": 1.4,
+        "pitch": 30
+      }
+    },
+    {
+      "do": "hook",
+      "name": "model.ringTill",
+      "args": {
+        "target": "it"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "screenshot",
+      "name": "counter-sale",
+      "clean": true
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "model.moved",
+      "args": {
+        "target": "it",
+        "part": "gold_drawer"
+      },
+      "label": "cash drawer out",
+      "min": 16,
+      "max": 18
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "model.moved",
+      "args": {
+        "target": "it",
+        "part": "till_flag"
+      },
+      "label": "coin flag up",
+      "min": 8,
+      "max": 9
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "model.moved",
+      "args": {
+        "target": "it",
+        "part": "gold_drawer"
+      },
+      "label": "cash drawer shut again",
+      "max": 0.1
+    },
+    {
+      "do": "hook",
+      "name": "model.viewOff"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "DrakesItemShop"
+    }
+  ]
+}

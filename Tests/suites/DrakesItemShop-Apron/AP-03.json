@@ -1,6 +1,6 @@
 {
-  "name": "AP-03 waist close-ups",
-  "timeout": 200,
+  "name": "AP-03 follows the body",
+  "timeout": 180,
   "steps": [
     {
       "do": "give",
@@ -9,167 +9,189 @@
     },
     {
       "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "apron.worn",
+      "label": "on the body's own bones",
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "apron.emote",
+      "args": {
+        "name": "sit"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "apron.sitting",
+      "label": "really sitting",
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "yaw": 40,
+        "focus": 1.0,
+        "dist": 2.4
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "sit-3q",
+      "clean": true
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "yaw": 90,
+        "focus": 1.0,
+        "dist": 2.4
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "sit-side",
+      "clean": true
+    },
+    {
+      "do": "hook",
+      "name": "apron.emote"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.5
+    },
+    {
+      "do": "hook",
+      "name": "apron.crouch",
+      "args": {
+        "on": true
+      }
+    },
+    {
+      "do": "wait",
       "seconds": 1.5
     },
     {
       "do": "hook",
-      "name": "apron.view",
+      "name": "model.view",
       "args": {
-        "yaw": -60,
-        "focus": 0.98,
-        "dist": 1.2,
-        "pitch": 10
+        "yaw": 40,
+        "focus": 1.0,
+        "dist": 2.4
       }
     },
     {
       "do": "wait",
-      "seconds": 0.5
+      "seconds": 0.4
     },
     {
       "do": "screenshot",
-      "name": "shop-waist-l60"
+      "name": "crouch-3q",
+      "clean": true
     },
     {
       "do": "hook",
-      "name": "apron.view",
+      "name": "model.view",
       "args": {
-        "yaw": 60,
-        "focus": 0.98,
-        "dist": 1.2,
-        "pitch": 10
+        "yaw": 90,
+        "focus": 1.0,
+        "dist": 2.4
       }
     },
     {
       "do": "wait",
-      "seconds": 0.5
+      "seconds": 0.4
     },
     {
       "do": "screenshot",
-      "name": "shop-waist-r60"
+      "name": "crouch-side",
+      "clean": true
     },
     {
       "do": "hook",
-      "name": "apron.view",
+      "name": "apron.crouch",
       "args": {
-        "yaw": 110,
-        "focus": 0.98,
-        "dist": 1.2,
-        "pitch": 10
+        "on": false
       }
     },
     {
       "do": "wait",
-      "seconds": 0.5
-    },
-    {
-      "do": "screenshot",
-      "name": "shop-waist-r110"
+      "seconds": 1
     },
     {
       "do": "hook",
-      "name": "apron.view",
+      "name": "apron.emote",
+      "args": {
+        "name": "dance"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "yaw": 40,
+        "focus": 1.0,
+        "dist": 2.4
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "dance-3q",
+      "clean": true
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
       "args": {
         "yaw": 0,
-        "focus": 0.98,
-        "dist": 1.2,
-        "pitch": 10
+        "focus": 1.0,
+        "dist": 2.4
       }
     },
     {
       "do": "wait",
-      "seconds": 0.5
+      "seconds": 0.4
     },
     {
       "do": "screenshot",
-      "name": "shop-waist-front"
-    },
-    {
-      "do": "give",
-      "prefab": "Drake_ShopApronCafe",
-      "equip": true
-    },
-    {
-      "do": "wait",
-      "seconds": 1.5
+      "name": "dance-front",
+      "clean": true
     },
     {
       "do": "hook",
-      "name": "apron.view",
-      "args": {
-        "yaw": -60,
-        "focus": 0.98,
-        "dist": 1.2,
-        "pitch": 10
-      }
-    },
-    {
-      "do": "wait",
-      "seconds": 0.5
-    },
-    {
-      "do": "screenshot",
-      "name": "cafe-waist-l60"
+      "name": "apron.emote"
     },
     {
       "do": "hook",
-      "name": "apron.view",
-      "args": {
-        "yaw": 60,
-        "focus": 0.98,
-        "dist": 1.2,
-        "pitch": 10
-      }
-    },
-    {
-      "do": "wait",
-      "seconds": 0.5
-    },
-    {
-      "do": "screenshot",
-      "name": "cafe-waist-r60"
-    },
-    {
-      "do": "hook",
-      "name": "apron.view",
-      "args": {
-        "yaw": 110,
-        "focus": 0.98,
-        "dist": 1.2,
-        "pitch": 10
-      }
-    },
-    {
-      "do": "wait",
-      "seconds": 0.5
-    },
-    {
-      "do": "screenshot",
-      "name": "cafe-waist-r110"
-    },
-    {
-      "do": "hook",
-      "name": "apron.view",
-      "args": {
-        "yaw": 0,
-        "focus": 0.98,
-        "dist": 1.2,
-        "pitch": 10
-      }
-    },
-    {
-      "do": "wait",
-      "seconds": 0.5
-    },
-    {
-      "do": "screenshot",
-      "name": "cafe-waist-front"
-    },
-    {
-      "do": "hook",
-      "name": "apron.view",
-      "args": {
-        "open": false
-      }
+      "name": "model.viewOff"
     }
   ],
   "asserts": [

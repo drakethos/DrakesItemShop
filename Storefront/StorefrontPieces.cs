@@ -169,9 +169,7 @@ internal static class StorefrontPieces
 
     private static void DressDoorBell(GameObject prefab, int layer)
     {
-        ForgeLook.Model(Owner, prefab, "models/door_bell.glb");
-        ForgeLook.Material(prefab, "Bronze_mat", null, "BronzeNails", "bronzenails", null, null);
-        ForgeLook.Material(prefab, "Crate_mat", null, "dvergrprops_crate", "Crate_mat", null, null);
+        ShopModel(prefab, "models/door_bell.glb", plainWood: false);
         StorefrontModel.AddBox(prefab, "drake_collision", Gl.P(0f, 0f, 0.18f), new Vector3(0.08f, 0.32f, 0.36f), layer);
     }
 
@@ -179,9 +177,7 @@ internal static class StorefrontPieces
 
     private static void DressDeskBell(GameObject prefab, int layer)
     {
-        ForgeLook.Model(Owner, prefab, "models/desk_bell.glb");
-        ForgeLook.Material(prefab, "Bronze_mat", null, "BronzeNails", "bronzenails", null, null);
-        ForgeLook.Material(prefab, "Crate_mat", null, "dvergrprops_crate", "Crate_mat", null, null);
+        ShopModel(prefab, "models/desk_bell.glb", plainWood: false, iron: false);
         StorefrontModel.AddBox(prefab, "drake_collision", new Vector3(0f, 0.07f, 0f), new Vector3(0.162f, 0.14f, 0.17f), layer);
         ForgeLook.SnapPoints(prefab, true, new Vector3(-0.081f, 0f, -0.085f), new Vector3(0.081f, 0f, -0.085f), new Vector3(0.081f, 0f, 0.085f), new Vector3(-0.081f, 0f, 0.085f));
     }
@@ -190,16 +186,16 @@ internal static class StorefrontPieces
 
     private static void DressTradeCounter(GameObject prefab, int layer)
     {
-        ForgeLook.Model(Owner, prefab, "models/tradebox.glb");
-        ForgeLook.Material(prefab, "Bead_mat", null, "AncientGemstoneGreen", "ancient_gemstone_green_mat", null, null);
-        ForgeLook.Material(prefab, "Crate_mat", null, "dvergrprops_crate", "Crate_mat", null, null);
-        ForgeLook.Material(prefab, "Iron_mat", null, "IronNails", "ironnails", null, null);
-        ForgeLook.Material(prefab, "Bronze_mat", null, "BronzeNails", "bronzenails", null, null);
+        ShopModel(prefab, "models/tradebox.glb");
         ForgeLook.Material(prefab, "Gold_mat", null, "Coins", "coin", null, null);
+        ForgeLook.Material(prefab, "Bead_mat", null, "AncientGemstoneGreen", "ancient_gemstone_green_mat", null, null);
 
         // One collision box per side (the customer side is -Z, the shop side +Z) so each side has its own hover and E.
-        StorefrontModel.AddBox(prefab, "drake_counter_customer", new Vector3(0f, 0.48f, -0.169f), new Vector3(1.2f, 0.96f, 0.338f), layer);
-        StorefrontModel.AddBox(prefab, "drake_counter_shop", new Vector3(0f, 0.48f, 0.169f), new Vector3(1.2f, 0.96f, 0.338f), layer);
+        // The counter is solid up to its top; the till and the scale have their own boxes, so things can be stood on the rest.
+        StorefrontModel.AddBox(prefab, "drake_counter_customer", new Vector3(0f, 0.4f, -0.169f), new Vector3(1.2f, 0.8f, 0.338f), layer);
+        StorefrontModel.AddBox(prefab, "drake_counter_shop", new Vector3(0f, 0.4f, 0.169f), new Vector3(1.2f, 0.8f, 0.338f), layer);
+        StorefrontModel.AddBox(prefab, "drake_counter_till", new Vector3(-0.215f, 1f, 0.05f), new Vector3(0.43f, 0.4f, 0.37f), layer);
+        StorefrontModel.AddBox(prefab, "drake_counter_scale", new Vector3(0.335f, 0.98f, 0.03f), new Vector3(0.12f, 0.36f, 0.12f), layer);
 
         if (prefab.GetComponent<Container>() is { } register)
         {
@@ -208,6 +204,21 @@ internal static class StorefrontPieces
             register.m_height = 3;
         }
         ForgeLook.SnapPoints(prefab, true, new Vector3(-0.6f, 0f, -0.338f), new Vector3(0.6f, 0f, -0.338f), new Vector3(0.6f, 0f, 0.338f), new Vector3(-0.6f, 0f, 0.338f));
+    }
+
+    /// <summary>A model made by Forge/Storefront/make_storefront.py, dressed in the game's own wood, iron and bronze.</summary>
+    private static void ShopModel(GameObject prefab, string file, bool plainWood = true, bool iron = true)
+    {
+        var lit = StorefrontModel.LitTemplate(prefab);
+        ForgeLook.Model(Owner, prefab, file);
+        if (plainWood)
+            ForgeLook.Material(prefab, "Wood_mat", null, "wood_window", "window_wood", null, null);
+        ForgeLook.Material(prefab, "Dark_mat", null, "wood_window", "window_wood", null, m => m.color *= new Color(0.68f, 0.62f, 0.58f));
+        if (iron)
+            ForgeLook.Material(prefab, "Iron_mat", null, "IronNails", "ironnails", null, m => StorefrontModel.Worn(m, StorefrontModel.Iron));
+        ForgeLook.Material(prefab, "Bronze_mat", null, "BronzeNails", "bronzenails", null, m => StorefrontModel.Worn(m, StorefrontModel.Bronze));
+        StorefrontModel.Solid(prefab, "Leather_mat", lit, new Color(0.30f, 0.19f, 0.12f), null);
+        StorefrontModel.Solid(prefab, "Paper_mat", lit, new Color(0.72f, 0.65f, 0.50f), null);
     }
 
     private static System.Reflection.Assembly Owner => typeof(StorefrontPieces).Assembly;

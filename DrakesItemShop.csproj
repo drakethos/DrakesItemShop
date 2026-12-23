@@ -48,6 +48,7 @@
     <Compile Include="ItemShopPlugin.cs" />
     <Compile Include="Testing\ItemShopTestHooks.cs" Condition="'$(Configuration)' == 'Debug'" />
     <Compile Include="Testing\ApronTestHooks.cs" Condition="'$(Configuration)' == 'Debug'" />
+    <Compile Include="Testing\ModelTestHooks.cs" Condition="'$(Configuration)' == 'Debug'" />
     <Compile Include="Testing\VendingTestHooks.cs" Condition="'$(Configuration)' == 'Debug'" />
     <Compile Include="Localization\ItemShopLocalization.cs" />
     <Compile Include="Data\ShopPieceCategories.cs" />
@@ -101,11 +102,8 @@
     <Compile Include="OpenCrate\OpenCratePiece.cs" />
     <Compile Include="Apron\ApronItem.cs" />
     <Compile Include="Apron\ApronAbility.cs" />
-    <Compile Include="Apron\ApronArt.cs" />
-    <Compile Include="Apron\ApronBody.cs" />
-    <Compile Include="Apron\ApronTuning.cs" />
-    <Compile Include="Apron\ApronTuner.cs" Condition="'$(Configuration)' == 'Debug'" />
-    <Compile Include="Apron\ApronAutoFit.cs" Condition="'$(Configuration)' == 'Debug'" />
+    <Compile Include="Apron\ApronMeshes.cs" />
+    <Compile Include="Apron\ApronFit.cs" />
     <Compile Include="Apron\ApronStyles.cs" />
     <Compile Include="Storefront\StorefrontModel.cs" />
     <Compile Include="Storefront\StorefrontAudio.cs" />
@@ -184,6 +182,9 @@
     <!-- Open crates (Forge/OpenCrate) — temp purchase stock containers. -->
     <EmbeddedResource Include="OpenCrate\Generated\Assets\**\*.glb" />
     <EmbeddedResource Include="OpenCrate\Generated\Assets\**\*.png" />
+    <!-- Aprons (Forge/Apron/make_apron.py): meshes tailored to the player bodies, textures, icons. -->
+    <EmbeddedResource Include="Apron\Assets\*.bytes" />
+    <EmbeddedResource Include="Apron\Assets\*.png" />
     <!-- Storefront: sign, bell and counter models (Forge/Storefront) and the bell / register / sign sounds. -->
     <EmbeddedResource Include="Storefront\Generated\Assets\**\*.glb" />
     <EmbeddedResource Include="Storefront\Sounds\*.wav" />

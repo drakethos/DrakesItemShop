@@ -1,7 +1,163 @@
 {
-  "name": "AP-04 dial in the waist apron",
-  "timeout": 400,
+  "name": "AP-04 every style",
+  "timeout": 180,
   "steps": [
+    {
+      "do": "give",
+      "prefab": "Drake_ShopApronBlack",
+      "equip": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "apron.worn",
+      "label": "on the body's own bones",
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "yaw": 40,
+        "focus": 1.0,
+        "dist": 2.4
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "black-3q",
+      "clean": true
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "yaw": 180,
+        "focus": 1.0,
+        "dist": 2.4
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "black-back",
+      "clean": true
+    },
+    {
+      "do": "give",
+      "prefab": "Drake_ShopApronGreen",
+      "equip": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "apron.worn",
+      "label": "on the body's own bones",
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "yaw": 40,
+        "focus": 1.0,
+        "dist": 2.4
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "green-3q",
+      "clean": true
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "yaw": 180,
+        "focus": 1.0,
+        "dist": 2.4
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "green-back",
+      "clean": true
+    },
+    {
+      "do": "give",
+      "prefab": "Drake_ShopApronRed",
+      "equip": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "apron.worn",
+      "label": "on the body's own bones",
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "yaw": 40,
+        "focus": 1.0,
+        "dist": 2.4
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "red-3q",
+      "clean": true
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "yaw": 180,
+        "focus": 1.0,
+        "dist": 2.4
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "red-back",
+      "clean": true
+    },
     {
       "do": "give",
       "prefab": "Drake_ShopApronCafe",
@@ -9,290 +165,109 @@
     },
     {
       "do": "wait",
-      "seconds": 1.5
+      "seconds": 1.2
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "apron.worn",
+      "label": "on the body's own bones",
+      "expect": true
     },
     {
       "do": "hook",
-      "name": "apron.use",
-      "args": {
-        "keys": "HalfBandWidth,HalfDepth,HalfFlare",
-        "band": true
-      }
-    },
-    {
-      "do": "hook",
-      "name": "apron.begin",
-      "label": "start"
-    },
-    {
-      "do": "hook",
-      "name": "apron.view",
-      "args": {
-        "yaw": 0,
-        "focus": 0.98,
-        "dist": 2.0,
-        "pitch": 8
-      }
-    },
-    {
-      "do": "wait",
-      "seconds": 0.5
-    },
-    {
-      "do": "screenshot",
-      "name": "a-before-front"
-    },
-    {
-      "do": "hook",
-      "name": "apron.view",
+      "name": "model.view",
       "args": {
         "yaw": 40,
-        "focus": 0.98,
-        "dist": 2.0,
-        "pitch": 8
+        "focus": 1.0,
+        "dist": 2.4
       }
     },
     {
       "do": "wait",
-      "seconds": 0.5
+      "seconds": 0.4
     },
     {
       "do": "screenshot",
-      "name": "a-before-3q"
+      "name": "cafe-3q",
+      "clean": true
     },
     {
       "do": "hook",
-      "name": "apron.view",
-      "args": {
-        "yaw": 90,
-        "focus": 0.98,
-        "dist": 2.0,
-        "pitch": 8
-      }
-    },
-    {
-      "do": "wait",
-      "seconds": 0.5
-    },
-    {
-      "do": "screenshot",
-      "name": "a-before-side"
-    },
-    {
-      "do": "hook",
-      "name": "apron.view",
+      "name": "model.view",
       "args": {
         "yaw": 180,
-        "focus": 0.98,
-        "dist": 2.0,
-        "pitch": 8
+        "focus": 1.0,
+        "dist": 2.4
       }
     },
     {
       "do": "wait",
-      "seconds": 0.5
+      "seconds": 0.4
     },
     {
       "do": "screenshot",
-      "name": "a-before-back"
+      "name": "cafe-back",
+      "clean": true
     },
     {
-      "do": "hook",
-      "name": "apron.pass",
-      "args": {
-        "stepScale": 6
-      },
-      "label": "pass 1 x6"
-    },
-    {
-      "do": "hook",
-      "name": "apron.report",
-      "label": "after pass 1"
-    },
-    {
-      "do": "hook",
-      "name": "apron.pass",
-      "args": {
-        "stepScale": 6
-      },
-      "label": "pass 2 x6"
-    },
-    {
-      "do": "hook",
-      "name": "apron.report",
-      "label": "after pass 2"
-    },
-    {
-      "do": "hook",
-      "name": "apron.pass",
-      "args": {
-        "stepScale": 3
-      },
-      "label": "pass 3 x3"
-    },
-    {
-      "do": "hook",
-      "name": "apron.report",
-      "label": "after pass 3"
-    },
-    {
-      "do": "hook",
-      "name": "apron.pass",
-      "args": {
-        "stepScale": 3
-      },
-      "label": "pass 4 x3"
-    },
-    {
-      "do": "hook",
-      "name": "apron.report",
-      "label": "after pass 4"
-    },
-    {
-      "do": "hook",
-      "name": "apron.pass",
-      "args": {
-        "stepScale": 2
-      },
-      "label": "pass 5 x2"
-    },
-    {
-      "do": "hook",
-      "name": "apron.report",
-      "label": "after pass 5"
-    },
-    {
-      "do": "hook",
-      "name": "apron.pass",
-      "args": {
-        "stepScale": 2
-      },
-      "label": "pass 6 x2"
-    },
-    {
-      "do": "hook",
-      "name": "apron.report",
-      "label": "after pass 6"
-    },
-    {
-      "do": "hook",
-      "name": "apron.pass",
-      "args": {
-        "stepScale": 1
-      },
-      "label": "pass 7 x1"
-    },
-    {
-      "do": "hook",
-      "name": "apron.report",
-      "label": "after pass 7"
-    },
-    {
-      "do": "hook",
-      "name": "apron.pass",
-      "args": {
-        "stepScale": 1
-      },
-      "label": "pass 8 x1"
-    },
-    {
-      "do": "hook",
-      "name": "apron.report",
-      "label": "after pass 8"
-    },
-    {
-      "do": "hook",
-      "name": "apron.view",
-      "args": {
-        "yaw": 0,
-        "focus": 0.98,
-        "dist": 2.0,
-        "pitch": 8
-      }
+      "do": "give",
+      "prefab": "Drake_ShopApronMerchant",
+      "equip": true
     },
     {
       "do": "wait",
-      "seconds": 0.5
+      "seconds": 1.2
     },
     {
-      "do": "screenshot",
-      "name": "z-after-front"
+      "do": "check",
+      "check": "hook",
+      "name": "apron.worn",
+      "label": "on the body's own bones",
+      "expect": true
     },
     {
       "do": "hook",
-      "name": "apron.view",
+      "name": "model.view",
       "args": {
         "yaw": 40,
-        "focus": 0.98,
-        "dist": 2.0,
-        "pitch": 8
+        "focus": 1.0,
+        "dist": 2.4
       }
     },
     {
       "do": "wait",
-      "seconds": 0.5
+      "seconds": 0.4
     },
     {
       "do": "screenshot",
-      "name": "z-after-3q"
+      "name": "merchant-3q",
+      "clean": true
     },
     {
       "do": "hook",
-      "name": "apron.view",
-      "args": {
-        "yaw": 90,
-        "focus": 0.98,
-        "dist": 2.0,
-        "pitch": 8
-      }
-    },
-    {
-      "do": "wait",
-      "seconds": 0.5
-    },
-    {
-      "do": "screenshot",
-      "name": "z-after-side"
-    },
-    {
-      "do": "hook",
-      "name": "apron.view",
+      "name": "model.view",
       "args": {
         "yaw": 180,
-        "focus": 0.98,
-        "dist": 2.0,
-        "pitch": 8
+        "focus": 1.0,
+        "dist": 2.4
       }
     },
     {
       "do": "wait",
-      "seconds": 0.5
+      "seconds": 0.4
     },
     {
       "do": "screenshot",
-      "name": "z-after-back"
+      "name": "merchant-back",
+      "clean": true
     },
     {
       "do": "hook",
-      "name": "apron.dump",
-      "args": {
-        "name": "calibrated-half"
-      }
-    },
-    {
-      "do": "hook",
-      "name": "apron.view",
-      "args": {
-        "open": false
-      }
+      "name": "model.viewOff"
     }
   ],
   "asserts": [
-    {
-      "check": "hook",
-      "name": "apron.floatingPct",
-      "max": 40
-    },
     {
       "check": "noErrors",
       "source": "DrakesItemShop"

@@ -1,0 +1,67 @@
+{
+  "name": "M-02 door bell",
+  "timeout": 90,
+  "steps": [
+    {
+      "do": "spawn",
+      "prefab": "Drake_DoorBell",
+      "dz": 3,
+      "dx": 0,
+      "as": "it"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "target": "it",
+        "yaw": 125,
+        "focus": 0.0,
+        "dist": 1.1,
+        "pitch": 12
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "door-bell",
+      "clean": true
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "target": "it",
+        "yaw": 150,
+        "focus": 0.0,
+        "dist": 1.0,
+        "pitch": -8
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "door-bell-low",
+      "clean": true
+    },
+    {
+      "do": "hook",
+      "name": "model.viewOff"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "DrakesItemShop"
+    }
+  ]
+}

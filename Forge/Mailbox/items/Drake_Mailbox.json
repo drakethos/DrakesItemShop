@@ -18,8 +18,8 @@
       {
         "target": "Metal",
         "from": {
-          "prefab": "iron_grate",
-          "material": "metalwall"
+          "prefab": "IronNails",
+          "material": "ironnails"
         }
       },
       {

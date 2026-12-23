@@ -36,7 +36,7 @@ Cross-mod tests (renamed or reskinned goods in shops and mail, the Shop and Mail
 ## Not covered (manual or later)
 
 - The buy / price-edit / barter windows themselves (purchases run through `ShopPurchase.Purchase`, the buy window's own code).
-- Player-to-player trade (needs two clients), the fitting room.
+- Player-to-player trade (needs two clients).
 - AdminOnlyBuildPieces refusing a non-admin: the single-player host is always admin; needs a dedicated server.
 - The server-side purchase check with a dedicated server: manual.
 - Assigning a PO box to a nearby player from the Mail tab (lists real nearby players): manual with two clients.

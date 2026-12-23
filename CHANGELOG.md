@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **The aprons are real clothing now.** Each one is a tailored mesh worn on the character's own skeleton, the way capes and armour are: it wraps the hips, hangs from a tied belt, bends with the legs and ties at the back. There is a cut for each body, and it is let out over the armour underneath.
+- **The green apron is a proper barista's apron:** bright green with a steaming cup on the bib (now called Barista's Apron).
+- **The waist apron is now the Booth Keeper's Apron:** a half apron with three deep money pockets, coins, trade slips and a purse on the belt. Aprons you already made change over by themselves.
+- **New desk bell and door bell.** Turned bronze with a proper rim and crown; the door bell hangs from a forged iron bracket.
+- **New Trade Counter.** A panelled shop counter with a cash register, a balance scale and a ledger on top, and shelves on the shopkeeper's side. On a sale the crank turns, the coin flag pops up and the cash drawer springs open. The counter top is taller than before (0.8 m), so check anything standing close to one you already built.
+- **The mailbox is a small stave house** with a shingled roof, crossed gable prows, plank walls and stones round its foot. It opens and flags mail as before.
+
 ## 0.6.1
 
 Hexium only. Requires **DrakeModsLibs 1.0.5**.

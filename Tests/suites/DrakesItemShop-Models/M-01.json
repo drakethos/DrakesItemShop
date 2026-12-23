@@ -1,0 +1,58 @@
+{
+  "name": "M-01 desk bell",
+  "timeout": 90,
+  "steps": [
+    {
+      "do": "spawn",
+      "prefab": "Drake_DeskBell",
+      "dz": 3,
+      "dx": 0,
+      "as": "it"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "target": "it",
+        "yaw": 30,
+        "focus": 0.06,
+        "dist": 0.55,
+        "pitch": 25
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "desk-bell",
+      "clean": true
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "model.moved",
+      "args": {
+        "target": "it",
+        "part": "bell"
+      },
+      "label": "still",
+      "max": 0.1
+    },
+    {
+      "do": "hook",
+      "name": "model.viewOff"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "DrakesItemShop"
+    }
+  ]
+}

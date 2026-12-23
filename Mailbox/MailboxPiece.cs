@@ -37,13 +37,23 @@ internal static class MailboxPiece
         public bool Hidden;
     }
 
-    // Hinge points come from Forge/Mailbox/make_mailbox.py (Blender (x, y, z) -> Unity (x, z, y)).
+    /// <summary>The recipe's look, plus the materials the recipe doesn't cover: darker timber for the frame and roof, stones at the foot.</summary>
+    private static void DressPostBox(GameObject prefab)
+    {
+        var lit = Storefront.StorefrontModel.LitTemplate(prefab);
+        global::DrakesItemShop.Mailbox.Items.Mailbox.Dress(prefab);
+        ForgeLook.Material(prefab, "Dark", null, "wood_window", "window_wood", null, m => m.color *= new Color(0.68f, 0.62f, 0.58f));
+        ForgeLook.Material(prefab, "ironnails", null, null, null, null, m => Storefront.StorefrontModel.Worn(m, Storefront.StorefrontModel.Iron));
+        Storefront.StorefrontModel.Solid(prefab, "Stone", lit, new Color(0.42f, 0.42f, 0.40f), null);
+    }
+
+    // Hinge points come from Forge/Mailbox/make_mailbox_post.py and make_mailbox.py (Blender (x, y, z) -> Unity (x, z, y)).
     internal static readonly Variant[] Variants =
     {
         new()
         {
             Name = "Drake_Mailbox", Token = "drake_mailbox", Cost = "FineWood:10,BronzeNails:6",
-            Dress = global::DrakesItemShop.Mailbox.Items.Mailbox.Dress,
+            Dress = DressPostBox,
             FlapHinge = new Vector3(0f, 1.375f, 0.265f), FlapAngle = -68f,
             DoorHinge = new Vector3(-0.26f, 1.205f, -0.241f), DoorAngle = 105f,
             FlagHinge = new Vector3(0.40f, 1.41f, 0f), FlagAngle = -90f,

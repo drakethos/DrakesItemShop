@@ -1,0 +1,153 @@
+{
+  "name": "M-04 post box",
+  "timeout": 90,
+  "steps": [
+    {
+      "do": "spawn",
+      "prefab": "Drake_Mailbox",
+      "dz": 6,
+      "dx": 0,
+      "as": "it"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "target": "it",
+        "yaw": 28,
+        "focus": 0.95,
+        "dist": 2.6,
+        "pitch": 12
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "post-front",
+      "clean": true
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "target": "it",
+        "yaw": 205,
+        "focus": 0.95,
+        "dist": 2.6,
+        "pitch": 12
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "post-back",
+      "clean": true
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "target": "it",
+        "yaw": 25,
+        "focus": 1.35,
+        "dist": 1.5,
+        "pitch": 15
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "post-close",
+      "clean": true
+    },
+    {
+      "do": "hook",
+      "name": "model.mailFlap",
+      "args": {
+        "target": "it",
+        "open": true
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "model.moved",
+      "args": {
+        "target": "it",
+        "part": "Flap"
+      },
+      "label": "flap open",
+      "min": 60
+    },
+    {
+      "do": "hook",
+      "name": "model.view",
+      "args": {
+        "target": "it",
+        "yaw": 25,
+        "focus": 1.35,
+        "dist": 1.2,
+        "pitch": 10
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "screenshot",
+      "name": "post-flap",
+      "clean": true
+    },
+    {
+      "do": "hook",
+      "name": "model.mailFlap",
+      "args": {
+        "target": "it",
+        "open": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "model.moved",
+      "args": {
+        "target": "it",
+        "part": "Flap"
+      },
+      "label": "flap shut",
+      "max": 0.1
+    },
+    {
+      "do": "hook",
+      "name": "model.viewOff"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "DrakesItemShop"
+    }
+  ]
+}

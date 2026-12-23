@@ -1,6 +1,6 @@
 {
   "name": "DrakesItemShop-Apron",
-  "description": "Temporary apron fitting run: measures the apron against the worn body, adjusts the fitting numbers pass by pass, screenshots every stage. Results: config/DrakesTestLab/results/apron-calibration/",
+  "description": "The aprons as worn clothing: bones, both bodies, over armour, moving, every style.",
   "requireMods": [
     {
       "guid": "com.drakemods.itemshop",

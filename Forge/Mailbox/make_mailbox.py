@@ -1,6 +1,6 @@
 """Drop box mailboxes, fully procedural, Valheim-ready: one mesh "Mailbox" with two material slots, Wood and Metal
 (mapped in-game to wood_window / iron_grate like the racks). Two models:
-  post     a Norse mailbox on a post: public send slot on the front (+Y), owner door on the back (-Y)
+  post     the first Norse mailbox on a post. Superseded: mailbox_post.glb is now made by make_mailbox_post.py
   tabletop a small drop box that sits on any table or counter (a shop stall), same public/owner sides
 Args after --: out_blend out_glb out_png_prefix kind(post|tabletop)
 Blender axes: X = width, Y = depth (+Y = public front), Z = up. Forge maps Unity (x,y,z) = Blender (x,z,y).

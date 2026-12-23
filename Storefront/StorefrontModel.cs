@@ -105,6 +105,20 @@ internal static class StorefrontModel
         }
     }
 
+    internal static readonly Color Bronze = new(0.52f, 0.33f, 0.13f), Iron = new(0.20f, 0.20f, 0.22f);
+
+    /// <summary>
+    /// Handled metal rather than polished: the nail materials are made for tiny heads and flare white in the sun on anything bigger.
+    /// </summary>
+    internal static void Worn(Material metal, Color color)
+    {
+        metal.color = color;
+        if (metal.HasProperty("_Glossiness"))
+            metal.SetFloat("_Glossiness", 0.4f);
+        if (metal.HasProperty("_Metallic"))
+            metal.SetFloat("_Metallic", 0.6f);
+    }
+
     /// <summary>Removes the chest's inventory (these pieces aren't containers). Safe to call when it is already gone.</summary>
     internal static void StripChest(GameObject prefab)
     {

@@ -15,7 +15,7 @@ public class DeskBellBehaviour : MonoBehaviour, IStorefrontUse
     private const float Cooldown = 0.6f;
     private const float AlertRange = 30f;
 
-    // desk_bell.glb: the plunger sits on the dome top (y 0.104); the dome's base centre is (0, 0.036, 0).
+    // desk_bell.glb: the plunger stands in the dome's crown (y 0.104); the dome's base centre is (0, 0.036, 0).
     private static readonly Vector3 DomeHinge = Gl.P(0f, 0.036f, 0f);
 
     private ZNetView? _nview;
@@ -88,7 +88,7 @@ public class DoorBellBehaviour : MonoBehaviour
     private const float RingCooldown = 2.5f;
     private const float OpenerDistance = 2.1f;
 
-    // door_bell.glb: the bell hangs from (0, 0.08, 0.31) at the end of the arm; the clapper from (0, 0.03, 0.31).
+    // door_bell.glb: the bell hangs from (0, 0.08, 0.31) at the end of the arm, the clapper with it.
     private static readonly Vector3 BellHinge = Gl.P(0f, 0.08f, 0.31f);
 
     private HingedParts? _bell, _clapper;
@@ -96,7 +96,6 @@ public class DoorBellBehaviour : MonoBehaviour
     private float _nextPoll;
     private float _lastRing = -10f;
     private float _ringAt = -10f;
-    private float _swing;
 
     private void Awake()
     {
